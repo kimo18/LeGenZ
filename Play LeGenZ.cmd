@@ -16,6 +16,7 @@ if not exist ".tools" mkdir ".tools"
 curl.exe --fail --location --retry 2 --output ".tools\godot-4.8.zip" "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_win64.exe.zip"
 if errorlevel 1 goto manual
 echo Verifying and extracting Godot...
+set "PSModulePath=%SystemRoot%\System32\WindowsPowerShell\v1.0\Modules"
 powershell.exe -NoProfile -Command "$ErrorActionPreference = 'Stop'; $zip = '.tools\godot-4.8.zip'; if ((Get-FileHash -LiteralPath $zip -Algorithm SHA512).Hash -ne '77434F7784AF1CDEC189904028A8BA1FE491C101D95EED480F9FE09D960EB33C06BD1115B03F5AD70A644315973B869296EB1CC9B8BE45940B0ACCE4A0DD9B7A') {throw 'Godot checksum mismatch'}; Expand-Archive -LiteralPath $zip -DestinationPath '.tools\godot' -Force"
 if errorlevel 1 goto manual
 if not exist "%engine%" goto manual
