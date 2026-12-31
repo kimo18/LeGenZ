@@ -2,7 +2,7 @@
 
 LeGenZ is a team quiz game in early development. The first playable prototype is **World Explorer**, a solo Scholar duel against a bot on the middle bridge.
 
-![Mythic Ink artwork for the middle bridge](game/art/mythic-ink.png)
+![Sky League quiz with the player on the left and the bot on the right](docs/sky-league.png)
 
 ## Play
 
@@ -12,7 +12,7 @@ LeGenZ is a team quiz game in early development. The first playable prototype is
 
 1. Press **Start duel** or hit **Enter**.
 2. Identify three flags. For each one, click or press **1–4** to select, then press **Enter** or click **Lock answer** within eight seconds. A timeout counts as a miss.
-3. Check both scores. A win takes 300 HP off the other tower. A draw leaves both untouched. Each tower starts at 3,000 HP.
+3. Check the duel score below each mascot and tower health above it. A win takes 300 HP off the other tower. A draw leaves both untouched. Each tower starts at 3,000 HP.
 4. Choose **Next duel** to keep playing with the same towers. After a tower falls, **New match** restores both. Closing the game resets progress.
 
 ## Scope
@@ -28,6 +28,7 @@ The Godot client uses GDScript. The offline rules and flag data live in [round.g
 With Godot on your PATH, run the rule checks from the repository root.
 
 ```sh
+godot --headless --path game --import
 godot --headless --path game --script res://tests.gd
 godot --headless --path game --script res://input_test.gd
 ```

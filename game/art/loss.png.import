@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cq132vqrvhmux"
-path="res://.godot/imported/mythic-ink.png-6eee58dc2cfdb9b64d2f6e52c2b64578.ctex"
+uid="uid://brn450y76clyy"
+path="res://.godot/imported/loss.png-b95cce6c33cbebe4ff13d5910a0eb188.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/mythic-ink.png"
-dest_files=["res://.godot/imported/mythic-ink.png-6eee58dc2cfdb9b64d2f6e52c2b64578.ctex"]
+source_file="res://art/loss.png"
+dest_files=["res://.godot/imported/loss.png-b95cce6c33cbebe4ff13d5910a0eb188.ctex"]
 
 [params]
 
