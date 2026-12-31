@@ -1,0 +1,22 @@
+# Local tools and concept drafts
+.tools/
+tmp/
+art-concepts/
+game/.godot/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Local editor state
+.vs/
+*.suo
+*.user
+*.swp
+*~
+
+# Local configuration
+.env
+.env.*
+!.env.example
