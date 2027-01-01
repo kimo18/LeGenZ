@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://minigames/controls/hidden_maze_input.gd" id="1"]
+
+[node name="invisible_maze" type="VBoxContainer"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("1")
+instructions = "Use your memory. Trace from the first tile to the last."

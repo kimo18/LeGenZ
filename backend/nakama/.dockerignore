@@ -1,0 +1,6 @@
+*.so
+*.log
+.env*
+.git
+testdata
+integration

@@ -1,0 +1,39 @@
+extends Node
+
+
+func _ready() -> void:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--url="):
+			Settings.server = arg.trim_prefix("--url=")
+	Settings.player_name = "Test"
+	Session.problem.connect(fail)
+	Session.changed.connect(_step)
+	if not await preload("res://network/device_sign_in.gd").authenticate():
+		fail("auth")
+		return
+	if not await preload("res://profile/profile_sync.gd").save():
+		fail("profile")
+		return
+	if not await preload("res://network/room_admission.gd").enter("create", "Practice", "", 2):
+		fail("room")
+
+
+func _step() -> void:
+	var s := Session.state
+	match s.Phase:
+		"Lobby":
+			Live.send("start")
+		"Farm":
+			if s.Locked:
+				print("WIRE PASS")
+				Live.leave()
+				get_tree().quit()
+			else:
+				Live.send("answer", 0, 0, {"Picks": [0]})
+		_:
+			Live.send("skip")
+
+
+func fail(reason: String) -> void:
+	push_error(reason)
+	get_tree().quit(1)

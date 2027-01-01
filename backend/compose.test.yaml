@@ -1,0 +1,12 @@
+# Compose merges this file with the root compose.yaml. Use a fresh project name.
+services:
+  probe:
+    build:
+      context: ./backend/nakama
+      dockerfile: integration/Dockerfile
+    environment:
+      LEGENZ_TEST_HOST: http://caddy:8080
+    depends_on:
+      caddy:
+        condition: service_started
+    networks: [play]

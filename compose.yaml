@@ -1,0 +1,74 @@
+name: legenz
+services:
+  initialize:
+    image: alpine:3.22
+    network_mode: none
+    volumes:
+      - keys:/keys
+      - ./backend/initialize/generate.sh:/generate.sh:ro
+    command: ["/bin/sh", "/generate.sh"]
+    restart: "no"
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: nakama
+      POSTGRES_USER: legenz
+      POSTGRES_PASSWORD_FILE: /keys/db
+    volumes:
+      - keys:/keys:ro
+      - database:/var/lib/postgresql/data
+    networks: [records]
+    depends_on:
+      initialize:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U legenz -d nakama"]
+      interval: 3s
+      timeout: 4s
+      retries: 30
+    restart: unless-stopped
+
+  nakama:
+    build:
+      context: ./backend/nakama
+    volumes:
+      - keys:/keys:ro
+    networks: [records,play]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/nakama/nakama", "healthcheck"]
+      interval: 4s
+      start_period: 15s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2-alpine
+    environment:
+      GAME_HOST: "${GAME_HOST:-localhost}"
+    ports:
+      - "127.0.0.1:${GAME_PORT:-8080}:8080"
+      - "${BIND_ADDRESS:-127.0.0.1}:${TLS_PORT:-8443}:8443"
+    volumes:
+      - ./backend/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+    networks: [play,edge]
+    depends_on:
+      nakama:
+        condition: service_healthy
+    restart: unless-stopped
+
+networks:
+  records:
+    internal: true
+  play:
+    internal: true
+  edge: {}
+volumes:
+  keys:
+  database:
+  certificates:

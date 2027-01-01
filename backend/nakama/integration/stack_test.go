@@ -1,0 +1,139 @@
+package integration
+
+import (
+	"bytes"
+	"encoding/base64"
+	"encoding/json"
+	"fmt"
+	"github.com/gorilla/websocket"
+	"legenz/internal/room"
+	"net/http"
+	"os"
+	"strings"
+	"testing"
+	"time"
+)
+
+// Run against an isolated Compose project only. This creates test accounts.
+func TestCompose(t *testing.T) {
+	host := os.Getenv("LEGENZ_TEST_HOST")
+	if host == "" {
+		t.Skip("set LEGENZ_TEST_HOST to a disposable host")
+	}
+	if host != "http://caddy:8080" && !strings.HasPrefix(host, "http://127.0.0.1:") {
+		t.Fatal("local scratch stack only")
+	}
+	client := http.Client{Timeout: 10 * time.Second}
+	post := func(path, auth string, body any) map[string]any {
+		data, _ := json.Marshal(body)
+		req, err := http.NewRequest("POST", host+path, bytes.NewBuffer(data))
+		if err != nil {
+			t.Fatal(err)
+		}
+		req.Header.Set("Authorization", auth)
+		req.Header.Set("Content-Type", "application/json")
+		res, err := client.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer res.Body.Close()
+		var out map[string]any
+		if err = json.NewDecoder(res.Body).Decode(&out); err != nil || res.StatusCode != 200 {
+			t.Fatal(path, res.Status, err, out["message"])
+		}
+		return out
+	}
+	var peers [10]*websocket.Conn
+	var code, match string
+	run := time.Now().UnixNano()
+	for i := range 10 {
+		token := post("/v2/account/authenticate/device?create=true", "Basic "+base64.StdEncoding.EncodeToString([]byte("legenz-local:")), map[string]string{"id": fmt.Sprintf("stack-%d-%d", run, i)})["token"].(string)
+		auth := "Bearer " + token
+		profile := post("/v2/rpc/hall?unwrap=true", auth, map[string]any{"Action": "save", "Name": fmt.Sprint("Test", i), "Settings": map[string]bool{}})
+		if profile["Catalog"] == nil {
+			t.Fatal("missing catalog")
+		}
+		action := "join"
+		if i == 0 {
+			action = "create"
+		}
+		ticket := post("/v2/rpc/room?unwrap=true", auth, map[string]any{"Action": action, "Seat": i, "Mode": "Private", "Quick": true, "Code": code})
+		if i == 0 {
+			code = ticket["Code"].(string)
+			match = ticket["Match"].(string)
+		}
+		if ticket["Match"] != match || match == "" {
+			t.Fatal("different rooms")
+		}
+		ws, _, err := websocket.DefaultDialer.Dial("ws"+strings.TrimPrefix(host, "http")+"/ws?format=json&token="+token, nil)
+		if err != nil {
+			t.Fatalf("socket failure for seat %d", i)
+		}
+		peers[i] = ws
+		defer ws.Close()
+		if err = ws.WriteJSON(map[string]any{"cid": "1", "match_join": map[string]string{"match_id": match}}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	snapshot := func(i int, phase string) room.Snapshot {
+		ws := peers[i]
+		ws.SetReadDeadline(time.Now().Add(20 * time.Second))
+		for {
+			var m struct {
+				Error any `json:"error"`
+				Data  struct {
+					Payload []byte `json:"data"`
+				} `json:"match_data"`
+			}
+			if err := ws.ReadJSON(&m); err != nil {
+				t.Fatal(phase, err)
+			}
+			if m.Error != nil {
+				t.Fatal(m.Error)
+			}
+			if len(m.Data.Payload) == 0 {
+				continue
+			}
+			var s room.Snapshot
+			if err := json.Unmarshal(m.Data.Payload, &s); err != nil {
+				t.Fatal(err)
+			}
+			if s.Slot != i {
+				t.Fatalf("private snapshot went to %d from %d", i, s.Slot)
+			}
+			if s.Phase == phase && s.Seats[9] != nil {
+				return s
+			}
+		}
+	}
+	send := func(i int, c room.Command) {
+		b, _ := json.Marshal(c)
+		if err := peers[i].WriteJSON(map[string]any{"match_data_send": map[string]any{"match_id": match, "op_code": 1, "data": b}}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for i := range 10 {
+		snapshot(i, "Lobby")
+	}
+	send(0, room.Command{ID: "start", Action: "start"})
+	for _, phase := range []string{"Seats", "Bans", "Picks", "Loadout"} {
+		snapshot(0, phase)
+		send(0, room.Command{ID: phase, Action: "skip"})
+	}
+	for i := range 10 {
+		s := snapshot(i, "Farm")
+		if s.Card == nil || len(s.Card.Options) != 4 {
+			t.Fatal("farm", i)
+		}
+		c := room.Command{Action: "answer", ID: "same", Question: s.Question, Picks: []int{0}}
+		send(i, c)
+		send(i, c)
+	}
+	for i := range 10 {
+		for {
+			if snapshot(i, "Farm").Locked {
+				break
+			}
+		}
+	}
+}

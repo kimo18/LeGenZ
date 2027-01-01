@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://minigames/controls/allocation_input.gd" id="1"]
+
+[node name="resource_empire" type="VBoxContainer"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("1")
+instructions = "Attack beats guard. Two income buy one extra crystal next turn."

@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://minigames/controls/moving_target_input.gd" id="1"]
+
+[node name="target_rush" type="VBoxContainer"]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("1")
+instructions = "Tap numbers in order. Mistakes pause input for half a second."
