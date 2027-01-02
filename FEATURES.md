@@ -7,10 +7,9 @@ This build uses the LeGenZ Player’s Guide, edition 02, and first-playtest arch
 | Mode | Who plays | What changes |
 |---|---|---|
 | Practice | One person and nine bots | Quick draft, pausing, phase skips, ability reset and role game selection. No rank or mastery. |
-| Private | One to ten people | Room code, team and role selection, optional quick draft and half building HP. The host fills empty seats with bots. |
-| Casual | Local open seats | Role selection, ready check and optional bots. |
-| Ranked | Ten people | Ready check, five placements for each role, then stars. Ranks and leaderboards belong to this host's first season. |
-| Tournament | Eight teams of five | Register each role, play best-of-three series and advance through seven bracket slots. |
+| Custom | One to ten people | Room code, team and role selection, optional quick draft and half building HP. The host fills empty seats with bots. |
+| Core Siege • Ranked 5v5 | Two parties of five | Both leaders queue their entire team. Ten players confirm before draft. |
+| Core Siege • Solo/Duo | Parties of one or two | The host forms two teams of five, preserving pairs. No bots or full stacks. |
 | Watch | Room code | Delayed map, building totals and clock. Spectators have no player controls. |
 
 ## Playtest checklist
@@ -29,7 +28,7 @@ The [Godot scene index](Game/minigames/scene_index.gd) and [Go catalogue](backen
 - Five duels settle together. A standard tower starts at 3,000 HP and the Core at 5,000. A hit that breaks a tower stops there. Later hits along that bridge can reach the Core.
 - Dragons appear at minutes 4, 9, 12, 16, 20, 24 and 28. The Oracle appears at minute 8 and the Titan at 15. Team games replace normal duels at 11 and 21. Overtime begins at 30. If Core health and combined tower health still tie at 32, a five-question quiz decides the result or a draw.
 - Both Strategists can volunteer to partner their Tacticians. Both pairs need humans for partner play. Private Draw and Guess supports freehand ink and three guesses. Ranked uses shapes. Some clue games use a limited vocabulary or an automated partner. A freehand sketch goes only to the partner.
-- Profiles support friend requests, room invitations, private messages, blocking, reports, history, mastery and per-role rankings. The match screen offers preset pings and assists.
+- The Hall shows the signed-in player above the party, incoming requests and online and offline friends. Profiles support friend requests, room invitations, private messages, blocking, reports, history, mastery and per-role rankings. The match screen offers preset pings and assists.
 
 ## Limits to plan around
 

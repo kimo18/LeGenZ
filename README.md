@@ -6,6 +6,14 @@ LeGenZ is a locally hosted 5v5 game for a group of friends. You can also play a 
 
 ![The Hall and five roles in the Godot client](Game/preview/hall.png)
 
+## The Hall
+
+After signing in, use **+ Friends** to add people by username or friend tag. Accept requests in the left sidebar. Use **+** beside an online friend to invite them to a party. The party leader opens **Play → Core Siege** and chooses **Ranked 5v5** (exactly five) or **Solo / Duo** (one or two). Teams are filled with real players. Duos stay together. All ten players confirm the match before role swaps and drafting.
+
+![Solo and duo queue with sample friends](Game/preview/party.png)
+
+Play also includes **Practice** with nine bots and **Custom** with room codes. Open **Profile** for career progress and the shop icon for item prices and effects. Purchases happen during matches.
+
 ## Download website
 
 The [React landing page](frontend/README.md) runs in its own Docker container on [localhost:3000](http://127.0.0.1:3000). Start the game host first. Use **Configure ngrok.cmd** once and **Start Website.cmd** to publish the site. **Stop Website.cmd** stops only the website and its ngrok tunnel. The three desktop archives are served by the game backend from the host’s ignored `Game/builds` directory.
@@ -51,7 +59,7 @@ Choose Guardian for top, Scholar for middle, Duelist or Tactician for bottom, or
 
 1. On the host PC, run **Start Public Playtest.cmd**. This starts the game and one outbound Cloudflare connector. The designated host also starts the [GitHub publisher](backend/discovery/README.md) when its token file exists. The console prints the current HTTPS link. Keep the PC, Docker and the tunnel running.
 2. Send that link to your friends. Each player receives their own activation email. There are no server fields, certificate imports or downloads to configure.
-3. Create a match using **Play → Private**. Share the room code separately. Friends choose **Play → Join**, enter the code and choose an available seat.
+3. Create a match using **Play → Custom → Create**. Share the room code separately. Friends choose **Play → Custom → Join**, enter the code and choose an available seat.
 4. Use **Stop Public Playtest.cmd** to close internet access while keeping local play available. **Stop Host.cmd** stops everything. Starting the local host alone does not turn off an already running tunnel.
 
 Run these commands from the checkout for the same setup on other systems. Read the latest HTTPS link from the tunnel log after it registers.

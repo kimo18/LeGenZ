@@ -5,7 +5,7 @@ var message: LineEdit
 
 
 func _ready() -> void:
-	var v := UI.modal(self, "Messages   /   #" + Session.contact, 930, 710)
+	var v := UI.modal(self, "Messages   /   " + Session.contact, 930, 710)
 	(
 		UI
 		. copy(

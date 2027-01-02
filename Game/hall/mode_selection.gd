@@ -1,6 +1,7 @@
 extends Control
 const Enter = preload("res://network/room_admission.gd")
 var mode: String
+var modes: HBoxContainer
 var private_quick := false
 var private_short := false
 var practice_short := true
@@ -11,40 +12,55 @@ var short_game: CheckButton
 var confirm: Button
 var team := 0
 var role := 2
-const MODES := ["Practice", "Private", "Join", "Casual", "Ranked", "Watch"]
+const MODES := ["Practice", "Private", "Join", "Ranked", "Watch"]
 const HELP := [
 	"Try a champion against nine bots. Pause any time. No rank or mastery.",
 	"Create a code for your friends. Empty seats become bots when the host starts.",
 	"Enter a room code and choose an open seat.",
-	"Join the next local lobby with your role. The host can fill gaps with bots.",
 	"Ten people required. Your chosen role gets a separate placement and rank on this server.",
 	"Follow a room ten seconds behind live play. Only public map information is shown."
 ]
 
 
 func _ready() -> void:
-	UI.back(self, "hall", 0.65)
-	var h := UI.header(self, "Choose a mode")
-	UI.button(h, "‹   Hall", Nav.go.bind("hall"), 128)
-	var modes := UI.panel(self, 58, 133, 394, 704)
-	UI.label(modes, "Play", 42, UI.CREAM, false, true)
-	for i in MODES.size():
-		UI.button(modes, MODES[i], select.bind(i), 0, false, 62, 23)
-	UI.button(modes, "Tournament", Nav.show.bind("cup"), 0, false, 62, 23)
-	UI.space(modes)
-	UI.copy(modes, "Share a private room code to play with friends.", 18, UI.MINT)
-	setup = UI.panel(self, 480, 133, 900, 704, UI.GOLD, 28)
+	preload("res://hall/hall_navigation.gd").build(self, true)
+	modes = UI.row(UI.panel(self, 360, 121, 1056, 94, UI.BORDER, 16))
+	setup = UI.panel(self, 360, 230, 1056, 650, UI.GOLD, 24)
+	setup.add_theme_constant_override("separation", 10)
 	role = Session.chosen_seat % 5
 	team = Session.chosen_seat / 5
-	select(maxi(0, MODES.find(Session.chosen_mode)))
+	Party.updated.connect(_party_changed)
+	select(2 if Session.chosen_mode == "Join" and not Session.chosen_code.is_empty() and not Party.searching() else 3)
+
+
+func _party_changed() -> void:
+	if Party.searching() and mode != "Ranked":
+		select(3)
 
 
 func select(i: int) -> void:
+	if Party.searching() and i != 3:
+		Session.problem.emit("Cancel your search before changing modes.")
+		return
 	mode = MODES[i]
 	Session.chosen_mode = mode
+	UI.clear(modes)
+	UI.button(modes, "Core Siege   ▾", select.bind(3), 0, i == 3, 60, 22)
+	UI.button(modes, "Practice", select.bind(0), 0, i == 0, 60, 22)
+	UI.button(modes, "Custom", select.bind(1), 0, i in [1, 2, 4], 60, 22)
 	UI.clear(setup)
-	UI.label(setup, mode, 40, UI.GOLD, false, true)
-	UI.copy(setup, HELP[i], 21, UI.CREAM)
+	if mode == "Ranked":
+		var ranked := preload("res://hall/ranked_selection.gd").new()
+		ranked.size_flags_vertical = SIZE_EXPAND_FILL
+		setup.add_child(ranked)
+		return
+	if mode != "Practice":
+		var tabs := UI.row(setup)
+		for j in [1, 2, 4]:
+			UI.button(tabs, MODES[j] if j != 1 else "Create", select.bind(j), 0, j == i, 46, 18)
+	else:
+		UI.label(setup, "Practice", 34, UI.GOLD, false, true)
+	UI.copy(setup, HELP[i], 19, UI.CREAM)
 	if mode in ["Join", "Watch"]:
 		code = UI.field(setup, "Room code", Session.chosen_code, 8)
 		code.text_changed.connect(func(v): Session.chosen_code = v)
@@ -53,8 +69,9 @@ func select(i: int) -> void:
 		var portraits := UI.row(setup)
 		var buttons := UI.row(setup)
 		for j in 5:
-			var icon := UI.slot(portraits, j, 0, 144)
-			icon.custom_minimum_size.y = 152
+			var icon := UI.slot(portraits, j, 0, 116)
+			icon.custom_minimum_size.y = 120
+			icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			UI.expand(icon)
 			UI.button(buttons, Session.catalog.Roles[j], choose_role.bind(j), 0, j == role, 54, 18)
 		UI.label(
@@ -95,13 +112,13 @@ func select(i: int) -> void:
 				"Join": "Join room",
 				"Watch": "Watch match"
 			}
-			. get(mode, "Find local players")
+			. get(mode, "Enter")
 		),
 		_enter,
 		0,
 		true,
-		68,
-		24
+		58,
+		22
 	)
 
 
@@ -126,9 +143,12 @@ func choose_side(i: int) -> void:
 
 
 func _enter() -> void:
+	if Party.data.get("Members", []).size() > 1:
+		Session.problem.emit("Leave your ranked party before entering a separate room.")
+		return
 	var action: String = (
 		{"Join": "join", "Watch": "watch", "Practice": "create", "Private": "create"}
-		. get(mode, "queue")
+		. get(mode, "create")
 	)
 	Session.chosen_seat = role + 5 * team if mode in ["Join", "Private"] else role
 	confirm.disabled = true

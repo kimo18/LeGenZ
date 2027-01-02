@@ -19,6 +19,9 @@ func InitModule(ctx context.Context, logger runtime.Logger, db *sql.DB, nk runti
 	if err := init.RegisterRpc("hall", hall); err != nil {
 		return err
 	}
+	if err := init.RegisterRpc("party", partyRPC); err != nil {
+		return err
+	}
 	if err := init.RegisterRpc("room", roomRPC); err != nil {
 		return err
 	}

@@ -17,6 +17,7 @@ static func enter(
 	)
 	if not reply.has("Match"):
 		return false
+	Party.reset()
 	Session.ticket = reply
 	Session.state = {}
 	Session.target = maxi(0, int(reply.Seat)) % 5

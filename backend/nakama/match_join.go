@@ -25,6 +25,8 @@ type live struct {
 	frames            [][]byte
 	settled           bool
 	empty, end        int64
+	assemblyDeadline  int64
+	checked           bool
 }
 
 func (*match) MatchInit(ctx context.Context, l runtime.Logger, db *sql.DB, nk runtime.NakamaModule, params map[string]interface{}) (interface{}, int, string) {
@@ -62,9 +64,12 @@ func (*match) MatchSignal(ctx context.Context, l runtime.Logger, db *sql.DB, nk 
 		return state, ""
 	}
 	if c.Action == "member" {
-		if r.Phase == "Lobby" && r.Mode != "Practice" && r.Mode != "Tournament" && s.clients[c.ID] != nil {
+		if r.Phase == "Lobby" && r.Mode == "Private" && s.clients[c.ID] != nil {
 			return state, "yes"
 		}
+		return state, ""
+	}
+	if r.Mode == "Ranked" && c.Action == "join" {
 		return state, ""
 	}
 	if p := r.Find(c.ID); p != nil {
@@ -84,11 +89,8 @@ func (*match) MatchSignal(ctx context.Context, l runtime.Logger, db *sql.DB, nk 
 		if r.Mode == "Tournament" && c.Action != "cup" {
 			return state, ""
 		}
-		if c.Action == "queue" {
-			c.Seat %= 5
-			if !s.free(c.Seat, c.ID) {
-				c.Seat += 5
-			}
+		if r.Mode == "Ranked" && c.Action != "collect" {
+			return state, ""
 		}
 		if !s.free(c.Seat, c.ID) {
 			return state, ""

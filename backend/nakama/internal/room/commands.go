@@ -46,7 +46,7 @@ func (r *Room) command(p *Player, c Command) bool {
 	case "seat":
 		return r.move(p, v)
 	case "skip":
-		if p.ID == r.Host && r.Brief() && r.Start == 0 && r.Phase != "Lobby" {
+		if r.Mode != "Ranked" && p.ID == r.Host && r.Brief() && r.Start == 0 && r.Phase != "Lobby" {
 			r.transition()
 			return true
 		}

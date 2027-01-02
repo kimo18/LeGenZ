@@ -13,6 +13,7 @@ Session="*res://network/session_state.gd"
 Api="*res://network/http_transport.gd"
 Live="*res://network/match_socket.gd"
 Nav="*res://navigation/screen_navigation.gd"
+Party="*res://social/party_sync.gd"
 
 [display]
 window/size/viewport_width=1440

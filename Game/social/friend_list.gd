@@ -19,6 +19,7 @@ func _ready() -> void:
 	UI.button(input, "Add friend", add_friend, 168, true)
 	entries = UI.scroll(v)
 	Session.profile_changed.connect(render)
+	Party.updated.connect(render)
 	render()
 	refresh()
 
@@ -34,7 +35,7 @@ func add_friend() -> void:
 func render() -> void:
 	UI.clear(entries)
 	var profile := Session.profile
-	if Nav.current == "hall":
+	if Nav.current in ["hall", "setup"]:
 		for i in profile.Invites:
 			var line := UI.row(entries)
 			UI.label(line, i.Name + " invites you to " + i.Code, 21, UI.GOLD, true)
@@ -44,7 +45,7 @@ func render() -> void:
 			UI
 			. copy(
 				entries,
-				"Share your tag with another player on this host. Accept their request here, then open a lobby to invite them."
+				"Share your tag or enter a username above. Invite online friends to your party here."
 			)
 		)
 	for friend in profile.Friends:
@@ -55,7 +56,10 @@ func render() -> void:
 				if Nav.current == "lobby":
 					UI.button(row, "Invite", Invite.invite.bind(friend.Tag), 128, true)
 				else:
-					UI.label(row, "In game" if friend.Online else "Friend", 16, UI.MINT)
+					if Party.can_invite(friend):
+						UI.button(row, "Invite", Party.request.bind("invite", friend.Tag), 104, true, 50, 17)
+					else:
+						UI.label(row, "Online" if friend.Online else "Offline", 16, UI.MUTED)
 				UI.button(row, "Message", open_thread.bind(friend.Tag), 114, false, 52, 17)
 			1:
 				UI.label(row, "Sent", 18, UI.MUTED)

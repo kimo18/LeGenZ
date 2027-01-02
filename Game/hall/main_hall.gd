@@ -2,42 +2,42 @@ extends Control
 
 
 func _ready() -> void:
-	UI.back(self, "temple", 0.15)
-	var h := UI.header(self, "The Hall")
-	UI.button(h, "Champions", Nav.show.bind("champions"), 158)
-	UI.button(h, "Relics", Nav.show.bind("relics"), 110)
-	UI.button(h, "Settings", Nav.show.bind("settings"), 142)
-	UI.button(h, "Sign out", preload("res://network/account_sign_out.gd").sign_out, 165)
-	var body := UI.panel(self, 56, 135, 542, 704, UI.BORDER, 32, Color("0c0d1af2"))
-	var me := UI.row(body, 18)
-	UI.slot(me, Session.chosen_seat % 5, 0, 84)
-	var name_box := UI.col(me, 4)
-	UI.expand(name_box)
-	UI.label(name_box, Settings.player_name, 32, UI.CREAM, true, true)
-	UI.label(name_box, Session.profile.Tag, 19, UI.MINT)
-	UI.rule(body)
-	UI.label(body, "Break their Core.", 40, UI.GOLD, false, true)
-	(
-		UI
-		. copy(
-			body,
-			"Take one of five roles. Win your duel to hit a tower. Once a bridge opens, your next hit reaches the Core.",
-			22,
-			UI.CREAM
-		)
-	)
-	UI.space(body)
-	if not Settings.pending_code.is_empty():
-		UI.button(body, "Rejoin  " + Settings.pending_code, Nav.go.bind("reconnect"), 0, true)
-	UI.button(body, "Play    →", Nav.go.bind("setup"), 0, true, 74, 28)
-	var actions := UI.grid(body, 2)
-	UI.button(actions, "Friends", Nav.show.bind("friends"))
-	UI.button(actions, "Career", Nav.show.bind("profile"))
-	UI.button(actions, "Game library", Nav.show.bind("book"))
-	UI.button(actions, "How to play", Nav.show.bind("map"))
-	UI.label(body, "CONNECTED", 15, UI.MUTED, true)
-	var line := UI.panel(self, 786, 741, 598, 98, UI.BORDER, 18)
-	var roles := UI.row(line, 14)
+	preload("res://hall/hall_navigation.gd").build(self, false)
+	var hero := TextureRect.new()
+	hero.texture = load("res://art/hall.png")
+	hero.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	hero.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	UI.place(hero, self, 336, 102, 1104, 570)
+	var shade := GradientTexture2D.new()
+	shade.gradient = Gradient.new()
+	shade.gradient.offsets = PackedFloat32Array([0.0, 0.32, 0.61])
+	shade.gradient.colors = PackedColorArray([UI.INK, Color("0c0d19da"), Color("0c0d1900")])
+	var fade := TextureRect.new()
+	fade.texture = shade
+	fade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	UI.place(fade, self, 336, 102, 1104, 570)
+	var intro := VBoxContainer.new()
+	intro.add_theme_constant_override("separation", 13)
+	UI.place(intro, self, 380, 178, 410, 413)
+	UI.label(intro, "5V5    /    GAME OVERVIEW", 17, UI.MINT)
+	UI.label(intro, "Five friends.", 52, UI.CREAM, false, true)
+	UI.label(intro, "One Core.", 52, UI.GOLD, false, true)
+	UI.copy(intro, "Win mini-game duels to damage towers. Open a bridge and strike the enemy Core before they break yours.", 21, UI.CREAM)
+	UI.space(intro)
+	var buttons := UI.row(intro)
+	UI.button(buttons, "How to play", Nav.show.bind("map"), 174, true, 56, 19)
+	UI.button(buttons, "Mini-games", Nav.show.bind("book"), 168, false, 56, 19)
+	var strip := UI.panel(self, 336, 672, 1104, 228, UI.BORDER, 20, UI.INK)
+	var labels := UI.row(strip)
+	UI.label(labels, "FIVE ROLES   /   ONE TEAM", 17, UI.MINT, true)
+	UI.button(labels, "Explore champions   →", Nav.show.bind("champions"), 252, false, 42, 17)
+	var row := UI.row(strip, 14)
 	for i in 5:
-		UI.slot(roles, i, 0, 60)
-	UI.label(roles, "5  vs  5", 29, UI.CREAM, true, true)
+		var card := UI.col(row, 4)
+		UI.expand(card)
+		var role := UI.row(card, 8)
+		UI.slot(role, i, 0, 86)
+		var name_box := UI.col(role, 4)
+		UI.expand(name_box)
+		UI.label(name_box, Session.catalog.Roles[i], 17, UI.GOLD, true)
+		UI.label(name_box, ["Memory", "Logic", "Trivia", "Speed", "Bluff"][i], 15, UI.MUTED, true)

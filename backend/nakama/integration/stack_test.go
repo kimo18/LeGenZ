@@ -45,6 +45,9 @@ func TestCompose(t *testing.T) {
 		}()
 	}
 	done.Wait()
+	for _, pool := range []string{"Five", "SoloDuo"} {
+		t.Run(pool, func(t *testing.T) { rankedMatch(t, host, pool) })
+	}
 }
 
 func runRoom(t *testing.T, host string, roomIndex int, full *sync.WaitGroup) {

@@ -52,6 +52,7 @@ try {
             Get-Content -Raw backend/accounts/test_accounts.py | & $engine @stack exec -T accounts python -B -c "import unittest,sys; exec(sys.stdin.read()); unittest.main()"
             if ($LASTEXITCODE) { throw 'Account tests failed' }
             & (Join-Path $PSScriptRoot 'backend/accounts/check_flow.ps1')
+            Invoke-GodotCheck @('--quit-after','3000','res://tests/party_ui.tscn','--','--profile=party_qa') 'PARTY UI PASS'
             Invoke-GodotCheck @('res://tests/wire.tscn','--','--profile=wire_check','--url=http://127.0.0.1:18080') 'WIRE PASS'
         } finally {
             # This unique project only contains the disposable test accounts from this run.

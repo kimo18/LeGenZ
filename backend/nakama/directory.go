@@ -11,6 +11,7 @@ import (
 	"legenz/internal/room"
 	"strings"
 	"sync"
+	"time"
 )
 
 type Admission struct {
@@ -71,8 +72,6 @@ func create(ctx context.Context, nk runtime.NakamaModule, c Admission) (string, 
 	return code, nil
 }
 
-var queue sync.Mutex
-
 func roomRPC(ctx context.Context, logger runtime.Logger, db *sql.DB, nk runtime.NakamaModule, payload string) (string, error) {
 	var c Admission
 	if len(payload) > 1024 || json.Unmarshal([]byte(payload), &c) != nil || c.Seat < 0 || c.Seat > 9 {
@@ -86,28 +85,21 @@ func roomRPC(ctx context.Context, logger runtime.Logger, db *sql.DB, nk runtime.
 		return "", fail("Set a name in the Hall")
 	}
 	c.Code = strings.ToUpper(strings.TrimSpace(c.Code))
-	if c.Action == "queue" {
-		if c.Mode != "Casual" && c.Mode != "Ranked" {
-			return "", fail("Unknown queue")
+	social.Lock()
+	social.expire(time.Now().Unix())
+	a, assigned := social.matches[c.ID]
+	group := social.groups[c.ID]
+	busy := group != nil && group.pool != ""
+	social.Unlock()
+	if c.Action == "collect" {
+		if !assigned {
+			return "", fail("Match assignment expired")
 		}
-		queue.Lock()
-		defer queue.Unlock()
-		c.Short = false
-		c.Quick = false
-		directory.Lock()
-		var ids []string
-		for _, v := range directory.rooms {
-			if v.Mode == c.Mode {
-				ids = append(ids, v.ID)
-			}
-		}
-		directory.Unlock()
-		for _, id := range ids {
-			out, err := nk.MatchSignal(ctx, id, encode(c))
-			if err == nil && out != "" {
-				return out, nil
-			}
-		}
+		c.Code = a.code
+		c.Seat = a.seat
+		c.Mode = "Ranked"
+	} else if busy || assigned {
+		return "", fail("Cancel your search first")
 	} else if c.Action == "create" {
 		if c.Mode != "Practice" && c.Mode != "Private" {
 			return "", fail("Unknown mode")
@@ -115,7 +107,7 @@ func roomRPC(ctx context.Context, logger runtime.Logger, db *sql.DB, nk runtime.
 	} else if c.Action != "join" && c.Action != "watch" && c.Action != "resume" {
 		return "", fail("Unknown room action")
 	}
-	if c.Action == "create" || c.Action == "queue" {
+	if c.Action == "create" {
 		code, err := create(ctx, nk, c)
 		if err != nil {
 			logger.Error("create: %v", err)
@@ -130,6 +122,17 @@ func roomRPC(ctx context.Context, logger runtime.Logger, db *sql.DB, nk runtime.
 	out, err := nk.MatchSignal(ctx, id, encode(c))
 	if err != nil || out == "" {
 		return "", fail(fmt.Sprintf("Seat unavailable in %s. Check the code or try another role.", c.Code))
+	}
+	if c.Action == "collect" {
+		social.Lock()
+		if social.matches[c.ID] == a {
+			delete(social.matches, c.ID)
+		}
+		social.Unlock()
+	} else if c.Action != "resume" {
+		social.Lock()
+		social.leave(c.ID)
+		social.Unlock()
 	}
 	return out, nil
 }

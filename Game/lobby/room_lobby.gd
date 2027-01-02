@@ -8,12 +8,14 @@ var info: Label
 func _ready() -> void:
 	UI.back(self, "bridges", 0.69)
 	var h := UI.header(self, Session.state.Mode + "  /  Lobby")
-	if Session.state.Mode not in ["Practice", "Tournament"]:
+	if Session.state.Mode == "Private":
 		UI.button(h, "Invite friends", Nav.show.bind("friends"), 190)
 	UI.button(h, "Leave", Nav.show.bind("exit"), 124)
 	var row := UI.panel(self, 46, 112, 1348, 104, UI.GOLD, 18)
 	var line := UI.row(row, 20)
-	if Session.state.Mode == "Practice":
+	if Session.state.Mode == "Ranked":
+		UI.label(line, "Assembling teams", 30, UI.GOLD, true, true)
+	elif Session.state.Mode == "Practice":
 		UI.label(line, "Solo practice", 33, UI.CREAM, false, true)
 		UI.label(line, "One player and nine bots", 18, UI.MINT)
 	else:
@@ -29,7 +31,7 @@ func _ready() -> void:
 	var footer := UI.panel(self, 46, 770, 1348, 100)
 	var actions := UI.row(footer)
 	UI.label(
-		actions, "Select any open seat to move. The host starts the draft.", 20, UI.MUTED, true
+		actions, "Ready check starts when everyone connects." if Session.state.Mode == "Ranked" else "Select any open seat to move. The host starts the draft.", 20, UI.MUTED, true
 	)
 	start = UI.button(actions, "Start draft", UI.send("start"), 364, true, 56, 22)
 	sync()
@@ -67,7 +69,7 @@ func sync() -> void:
 					UI.GOLD if int(s.Slot) == i else UI.CREAM,
 					true
 				)
-			elif s.Mode == "Tournament":
+			elif s.Mode in ["Tournament", "Ranked"]:
 				UI.label(line, "Reserved", 20, UI.MUTED)
 			else:
 				UI.button(line, "Take seat", UI.send("seat", i), 190)
@@ -79,6 +81,10 @@ func sync() -> void:
 			"Half HP" if s.Short else "Standard HP"
 		]
 	)
+	if s.Mode == "Ranked":
+		start.disabled = true
+		start.text = "Waiting for players…"
+		return
 	start.disabled = not s.Host or s.Mode in ["Ranked", "Tournament"] and count < 10
 	start.text = (
 		"Waiting for host"

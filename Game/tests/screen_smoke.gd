@@ -47,6 +47,22 @@ func _ready() -> void:
 	for key in ["register", "activate", "hall", "setup"]:
 		Nav.go(key)
 		await check(key)
+	Party.data = {"Members":[{"Name":"Karim"},{"Name":"Nora"}],"Leader":true,"Pool":"","Invitations":[]}
+	Session.profile.Friends = [{"Name":"Nora","Tag":"ABCD#01","State":0,"Online":true},{"Name":"Theo","Tag":"ABCD#02","State":0,"Online":false},{"Name":"Iris","Tag":"ABCD#03","State":2,"Online":true}]
+	Party.updated.emit()
+	await check("social")
+	app.active.setup.get_child(0).choose("Five")
+	for test_name in ["Alina", "Leo", "Khaled"]:
+		Party.data.Members.append({"Name":test_name})
+	Party.data.Pool = "Five"
+	Party.data.Waiting = 5
+	Party.updated.emit()
+	await check("full_party")
+	Party.reset()
+	Session.profile.Friends = []
+	Party.updated.emit()
+	app.active.select(2)
+	await check("join_custom")
 	app.active.select(1)
 	app.active.quick.button_pressed = true
 	app.active.short_game.button_pressed = true
@@ -156,6 +172,10 @@ func check(key: String) -> void:
 				"hall",
 				"setup",
 				"private",
+				"practice_setup",
+				"join_custom",
+				"social",
+				"full_party",
 				"Lobby",
 				"Bans",
 				"Loadout",

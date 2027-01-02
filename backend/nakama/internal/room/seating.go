@@ -91,7 +91,7 @@ func (r *Room) move(p *Player, to int) bool {
 	if to < 0 || to >= 10 || to == p.Slot {
 		return false
 	}
-	if r.Phase == "Lobby" && r.Mode != "Tournament" && r.P[to] == nil {
+	if r.Phase == "Lobby" && r.Mode != "Tournament" && r.Mode != "Ranked" && r.P[to] == nil {
 		r.P[p.Slot] = nil
 		p.Slot = to
 		r.P[to] = p

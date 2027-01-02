@@ -6,7 +6,7 @@ http://:8080 {
 	handle /account/* {
 		reverse_proxy accounts:8081
 	}
-	@game path /v2/rpc/hall /v2/rpc/room /v2/rpc/cup /ws /healthcheck
+	@game path /v2/rpc/hall /v2/rpc/party /v2/rpc/room /v2/rpc/cup /ws /healthcheck
 	handle @game {
 		reverse_proxy nakama:7350 {
 			# The web client receives decoded bodies but still sees gzip headers.

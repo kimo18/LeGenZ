@@ -61,28 +61,16 @@ const roles = [
 ];
 const modes = [
   [
+    "Core Siege",
+    "Queue as five for Ranked 5v5, or enter Solo / Duo alone or with a friend. Matchmaking keeps pairs together.",
+  ],
+  [
     "Practice",
     "Learn the map with nine bots. Pause, skip phases and try the mini-games at your own pace.",
   ],
   [
-    "Private",
-    "Invite friends with a room code, choose your teams and fill the remaining seats with bots.",
-  ],
-  [
-    "Casual",
-    "Pick an open seat, choose a role and play without putting your rank on the line.",
-  ],
-  [
-    "Ranked",
-    "Bring two full teams. Play five placements for your role, then climb the leaderboard.",
-  ],
-  [
-    "Tournament",
-    "Eight teams of five compete in best-of-three series. Win three rounds to take the cup.",
-  ],
-  [
-    "Watch",
-    "Enter a room code to follow the towers, the clock and the map from the sidelines.",
+    "Custom",
+    "Create a room, join by code or watch a match. Choose your side and fill unclaimed seats with bots.",
   ],
 ];
 const releases = {

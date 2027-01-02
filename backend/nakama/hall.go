@@ -106,9 +106,17 @@ func hall(ctx context.Context, logger runtime.Logger, db *sql.DB, nk runtime.Nak
 		logger.Error("profile: %v", err)
 		return "", fail("Could not load profile")
 	}
+	p.Friends, _, err = friendRoster(ctx, db, nk, uid)
+	if err != nil {
+		return "", err
+	}
+	return encode(map[string]any{"Profile": p, "Catalog": room.Catalog()}), nil
+}
+
+func friendRoster(ctx context.Context, db *sql.DB, nk runtime.NakamaModule, uid string) ([]records.Friend, []string, error) {
 	friends, _, err := nk.FriendsList(ctx, uid, 100, nil, "")
 	if err != nil {
-		return "", fail("Could not load friends")
+		return nil, nil, fail("Could not load friends")
 	}
 	ids := make([]string, len(friends))
 	for i, f := range friends {
@@ -116,22 +124,25 @@ func hall(ctx context.Context, logger runtime.Logger, db *sql.DB, nk runtime.Nak
 	}
 	rows, err := db.QueryContext(ctx, "SELECT id,tag FROM legenz.profiles WHERE id IN (SELECT jsonb_array_elements_text($1::jsonb)::uuid)", encode(ids))
 	if err != nil {
-		return "", fail("Could not load friend tags")
+		return nil, nil, fail("Could not load friend tags")
 	}
 	defer rows.Close()
 	tags := map[string]string{}
 	for rows.Next() {
 		var id, tag string
 		if err := rows.Scan(&id, &tag); err != nil {
-			return "", fail("Invalid friend tag")
+			return nil, nil, fail("Invalid friend tag")
 		}
 		tags[id] = tag
 	}
 	if rows.Err() != nil {
-		return "", fail("Could not read friend tags")
+		return nil, nil, fail("Could not read friend tags")
 	}
+	roster := make([]records.Friend, 0, len(friends))
+	social.Lock()
+	defer social.Unlock()
 	for _, f := range friends {
-		p.Friends = append(p.Friends, records.Friend{Online: f.User.Online, Tag: tags[f.User.Id], Name: f.User.DisplayName, State: int(f.State.Value)})
+		roster = append(roster, records.Friend{Online: f.User.Online || social.groups[f.User.Id] != nil, Tag: tags[f.User.Id], Name: f.User.DisplayName, State: int(f.State.Value)})
 	}
-	return encode(map[string]any{"Profile": p, "Catalog": room.Catalog()}), nil
+	return roster, ids, nil
 }

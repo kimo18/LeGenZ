@@ -47,6 +47,22 @@ func (*match) MatchLoop(ctx context.Context, l runtime.Logger, db *sql.DB, nk ru
 		r.Apply(uid, c)
 	}
 	r.Advance(now)
+	if r.Mode == "Ranked" && r.Phase == "Lobby" {
+		if s.assemblyDeadline == 0 {
+			s.assemblyDeadline = now + 35000
+		}
+		if s.checked || now >= s.assemblyDeadline {
+			d.BroadcastMessage(3, []byte(`{"Phase":"Removed"}`), nil, nil, true)
+			forget(r.Code, s.id)
+			return nil
+		}
+		if len(s.clients) == 10 {
+			r.Apply(r.Host, room.Command{ID: "auto-ready", Action: "start"})
+		}
+	}
+	if r.Mode == "Ranked" && r.Phase == "Accept" {
+		s.checked = true
+	}
 	if r.Done {
 		if s.end == 0 {
 			s.end = now

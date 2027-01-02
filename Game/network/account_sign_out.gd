@@ -3,6 +3,8 @@ extends RefCounted
 
 static func sign_out() -> void:
 	var saved := Settings.remember
+	Api.call_server("party", {"Action":"leave"})
+	Party.reset()
 	Settings.remember = ""
 	Settings.player_name = ""
 	Settings.pending_code = ""
