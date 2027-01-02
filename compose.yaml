@@ -49,11 +49,8 @@ services:
   caddy:
     build:
       context: ./Game
-    environment:
-      GAME_HOST: "${GAME_HOST:-localhost}"
     ports:
       - "127.0.0.1:${GAME_PORT:-8080}:8080"
-      - "${BIND_ADDRESS:-127.0.0.1}:${TLS_PORT:-8443}:8443"
     volumes:
       - ./backend/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
       - certificates:/data
@@ -67,6 +64,19 @@ services:
       nakama:
         condition: service_healthy
     restart: unless-stopped
+
+  tunnel:
+    image: cloudflare/cloudflared@sha256:1984c699f48667554b8249e4f4953bf3d217ec20a9f6974a3770fb79712087e4
+    profiles: [public]
+    command: ["tunnel", "--no-autoupdate", "--url", "http://caddy:8080"]
+    networks: [edge]
+    depends_on:
+      caddy:
+        condition: service_healthy
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
 
 networks:
   records:

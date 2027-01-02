@@ -10,6 +10,8 @@ RUN mkdir /public && godot --headless --path /source --import \
     && godot --headless --path /source --export-release Web /public/index.html \
     && test -s /public/index.pck && test -s /public/index.wasm
 
+RUN gzip -k -6 /public/index.wasm /public/index.js
+
 FROM caddy:2-alpine
 COPY --from=exporter /public/ /srv/legenz/
 COPY web_export/godot-license.txt web_export/godot-notices.txt ui/fonts/dejavu-license.txt /srv/legenz/

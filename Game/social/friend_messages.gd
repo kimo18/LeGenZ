@@ -10,7 +10,7 @@ func _ready() -> void:
 		UI
 		. copy(
 			v,
-			"Only you and this friend see the thread in the game. The local host stores messages. This view shows the last day.",
+			"Only you and this friend see the thread in the game. The game server stores messages. This view shows the last day.",
 			17
 		)
 	)

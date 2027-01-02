@@ -21,6 +21,6 @@ for /f "delims=" %%u in ('docker compose port caddy 8080 2^>nul ^| findstr /r /x
  exit /b
 )
 echo Run Start Host.cmd first, then open http://127.0.0.1:8080/ on this PC.
-echo If someone else is hosting, use their desktop build or import Game\project.godot in Godot 4.8.
+echo If someone else is hosting, open their public playtest link in a browser.
 pause
 exit /b 1

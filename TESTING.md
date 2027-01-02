@@ -12,7 +12,7 @@ With `go` and a console Godot executable on your PATH, run
 
 If Godot is elsewhere, add `-Godot 'C:\path\to\Godot_console.exe'`. The script runs Go tests and vet, imports the Godot resources, opens the scenes, and connects the real Godot client to a temporary loopback test peer. It generates real server snapshots and checks screen layout with both default and larger text. The test peer exercises the protocol against the Go room in memory. It cannot detect plugin loading, proxy or container startup issues.
 
-To include the live stack, use `& '.\Test Project.ps1' -WithCompose`. This also builds a uniquely named Compose project on loopback ports 18080 and 18443. The probe checks the web entry point, content types, license files and response encoding. Ten temporary players sign in, join one private match, advance the draft, submit answers and repeat the same request. Use `-WithCompose -Rooms 10` for ten simultaneous rooms. Each room waits until every seat in all ten rooms is connected before it starts. This is a short concurrency check on the Docker network. The script removes only that disposable stack and its test volumes when it finishes.
+To include the live stack, use `& '.\Test Project.ps1' -WithCompose`. This also builds a uniquely named Compose project on loopback port 18080. The probe checks the web entry point, content types, license files and response encoding. Ten temporary players sign in, join one private match, advance the draft, submit answers and repeat the same request. Use `-WithCompose -Rooms 10` for ten simultaneous rooms. Each room waits until every seat in all ten rooms is connected before it starts. This is a short concurrency check on the Docker network. The script removes only that disposable stack and its test volumes when it finishes.
 
 ## Run individual checks
 
@@ -46,11 +46,11 @@ Check for `SCREEN PASS`, zero layout violations and no script errors. To inspect
 The following commands are for an isolated test project. Choose a unique name if you already have a project named `legenzcheck`. They leave its data volumes in place after shutdown.
 
 ```sh
-export GAME_PORT=18080 TLS_PORT=18443 GAME_HOST=localhost BIND_ADDRESS=127.0.0.1
+export GAME_PORT=18080
 docker compose -p legenzcheck -f compose.yaml -f backend/compose.test.yaml up -d --build --wait caddy
 docker compose -p legenzcheck -f compose.yaml -f backend/compose.test.yaml run --rm --build probe
 docker compose -p legenzcheck -f compose.yaml -f backend/compose.test.yaml down
-unset GAME_PORT TLS_PORT GAME_HOST BIND_ADDRESS
+unset GAME_PORT
 ```
 
 Before shutdown, test the web game at [http://127.0.0.1:18080/](http://127.0.0.1:18080/). Enter a sample name, open Practice and reach farming. Reload the tab, use the same profile and check **Rejoin → Reconnect** within 90 seconds. Use the test stack for this so it creates no real player records. To run the larger network test on this stack, add `-e LEGENZ_TEST_ROOMS=10` before `probe` in the run command.
@@ -64,6 +64,10 @@ godot --headless --path Game res://tests/complete_practice.tscn -- --profile=com
 ```
 
 This check buys an item, skips breaks, locks a duel answer, disconnects and reconnects, then waits for the server to finish the game. It checks match history for the resulting Practice receipt and zero mastery. Allow up to 36 minutes. Look for `REJOIN PASS` followed by `COMPLETE PRACTICE PASS`. Run only one copy at a time.
+
+## Public link check
+
+Follow [the public playtest steps](README.md#share-a-temporary-public-playtest). Open the resulting link on a device off the host network. Verify the only sign-in field is the display name. Check the Hall, join a private room and submit a timed answer. The game should use HTTPS and WSS automatically. The native wire test without a URL override uses the current build-time address and creates a test account. Run it only on an intended test host.
 
 ## Persistence and recovery
 

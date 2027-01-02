@@ -1,6 +1,6 @@
 extends Node
 
-var server := "http://127.0.0.1:8080"
+var server := ""
 var player_name := ""
 var options := {
 	"Motion": true, "Large": false, "Left": false, "Vibrate": true, "Sound": true, "Captions": true
@@ -17,9 +17,7 @@ func _ready() -> void:
 			profile_path = "user://" + arg.trim_prefix("--profile=").validate_filename() + ".cfg"
 	var config := ConfigFile.new()
 	config.load(profile_path)
-	server = config.get_value("profile", "server", server)
-	if OS.has_feature("web"):
-		server = str(JavaScriptBridge.get_interface("window").location.origin)
+	server = preload("res://network/server_address.gd").origin()
 	player_name = config.get_value("profile", "name", "")
 	device = config.get_value("profile", "device", "")
 	pending_code = config.get_value("room", "code", "")
@@ -33,7 +31,6 @@ func _ready() -> void:
 
 func save() -> void:
 	var config := ConfigFile.new()
-	config.set_value("profile", "server", server)
 	config.set_value("profile", "name", player_name)
 	config.set_value("profile", "device", device)
 	config.set_value("room", "code", pending_code)

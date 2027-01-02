@@ -7,7 +7,7 @@ func _ready() -> void:
 	UI.button(h, "Champions", Nav.show.bind("champions"), 158)
 	UI.button(h, "Relics", Nav.show.bind("relics"), 110)
 	UI.button(h, "Settings", Nav.show.bind("settings"), 142)
-	UI.button(h, "Sign in" if OS.has_feature("web") else "Change host", Nav.go.bind("welcome"), 165)
+	UI.button(h, "Edit name", Nav.go.bind("welcome"), 165)
 	var body := UI.panel(self, 56, 135, 542, 704, UI.BORDER, 32, Color("0c0d1af2"))
 	var me := UI.row(body, 18)
 	UI.slot(me, Session.chosen_seat % 5, 0, 84)
@@ -35,7 +35,7 @@ func _ready() -> void:
 	UI.button(actions, "Career", Nav.show.bind("profile"))
 	UI.button(actions, "Game library", Nav.show.bind("book"))
 	UI.button(actions, "How to play", Nav.show.bind("map"))
-	UI.label(body, "LOCAL SERVER   /   " + Settings.server, 15, UI.MUTED, true)
+	UI.label(body, "CONNECTED", 15, UI.MUTED, true)
 	var line := UI.panel(self, 786, 741, 598, 98, UI.BORDER, 18)
 	var roles := UI.row(line, 14)
 	for i in 5:

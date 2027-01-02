@@ -20,6 +20,6 @@ if errorlevel 1 (
  exit /b 1
 )
 docker compose ps
-echo The game is ready. Open this address in your browser or run Play LeGenZ.cmd.
+echo The game is ready. Open this local address in your browser.
 for /f "delims=" %%u in ('docker compose port caddy 8080') do echo http://%%u/
 pause

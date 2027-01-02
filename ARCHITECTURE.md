@@ -2,19 +2,19 @@
 
 ```text
 Godot browser client or Windows / Linux / macOS desktop client
-   └── HTTP + WS on loopback or HTTPS + WSS on the LAN
-       └── Caddy  /  8080 loopback  /  8443 TLS
+   └── HTTP + WS on loopback or HTTPS + WSS via Cloudflare Tunnel
+       └── Caddy  /  8080 loopback and private Docker network
            └── Nakama 3.32.1  /  private 7350
                ├── Go plugin  /  one authoritative room per match
                └── PostgreSQL 16  /  private 5432
 ```
 
-The host runs three long-lived containers. A fourth, short-lived initializer generates credentials on the first launch. The Godot app runs on each player's device. It has no database connection. [Compose](compose.yaml) defines the service lifetimes, networks and volumes.
+The local host runs three long-lived containers. Public mode adds cloudflared as a fourth. A short-lived initializer generates credentials on the first launch. The Godot app runs on each player's device. It has no database connection. [Compose](compose.yaml) defines the service lifetimes, networks and volumes.
 
 | Component | Responsibility | Entry point |
 |---|---|---|
 | Godot | Screens, input, local preferences, artwork and interpolation | [Main scene](Game/main.tscn) |
-| Caddy | Static web game, client routes, WebSocket upgrades and local TLS | [Caddyfile](backend/caddy/Caddyfile) |
+| Caddy | Static web game, client routes, WebSocket upgrades and compressed browser assets | [Caddyfile](backend/caddy/Caddyfile) |
 | Initializer | Create random host-only credentials once | [generate.sh](backend/initialize/generate.sh) |
 | Nakama | Device login, friends, admission, sockets and room scheduling | [module.go](backend/nakama/module.go) |
 | Gameplay | Draft, board generation, private submissions, server clocks and combat | [Room](backend/nakama/internal/room/) |
@@ -24,7 +24,7 @@ The host runs three long-lived containers. A fourth, short-lived initializer gen
 
 [Game/Dockerfile](Game/Dockerfile) imports the project and exports the single-threaded Web preset in a temporary Linux build stage. [The installer](Game/web_export/install_editor.py) verifies pinned release hashes for the editor and the template. Only the game export and license notices go into the Caddy image. A host needs Linux containers on amd64 or arm64 and internet access for a first build. The running game has no CDN dependency.
 
-Caddy serves the client from the same origin as the API and socket. The browser uses that origin for both, including a custom local port. The browser verifies HTTPS itself. The desktop client can pin a host certificate inside the app. The proxy asks Nakama for uncompressed API responses to avoid double decompression in the web client. A health check requests both the home page and the Nakama health route.
+Caddy serves the client from the same origin as the API and socket. The browser uses that origin for both, including a custom local port. The browser verifies HTTPS itself. Native clients use normal TLS verification and a build-time origin. The proxy asks Nakama for uncompressed API responses to avoid double decompression in the web client. A health check requests both the home page and the Nakama health route.
 
 ## Room model
 
@@ -40,4 +40,4 @@ Nakama owns accounts and friendships. The plugin maintains the `legenz` schema i
 
 A completed match inserts its unique receipt, per-player history, mastery and ranked updates in a single transaction. Repeated requests for an already committed receipt have no effect. A database outage triggers retries while the room remains alive. A process failure before commit cancels the match. A database backup restores records, not a live board.
 
-Only the loopback HTTP port is open by default alongside loopback TLS. The optional LAN script binds the TLS port to the selected private IPv4 address. Do not forward it through a router. The database link stays on an internal Docker network. Internet deployment would require separate operational security, verified database TLS, suitable public certificates and a reviewed moderation model.
+Only the loopback HTTP port is published. The optional public profile runs cloudflared on the edge network with Caddy. Cloudflare terminates public HTTPS and WSS and sends the requests over the outbound tunnel. The connector forwards them to `http://caddy:8080` inside Docker. The database and game server remain on internal Docker networks. The temporary address is excluded from Git. Never forward database or game server ports. Use a named hostname, rate limits, access and moderation policies and a recovery plan before a production launch.

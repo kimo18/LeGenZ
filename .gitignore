@@ -28,3 +28,6 @@ Thumbs.db
 .vscode/
 .tools/
 tmp/
+
+# Temporary public origin used only in local native exports
+/Game/network/playtest_url.txt

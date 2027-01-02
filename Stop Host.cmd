@@ -12,7 +12,7 @@ if errorlevel 1 (
  exit /b 1
 )
 echo Closing the local host. Any matches still in progress will end.
-docker compose down
+docker compose --profile public down
 if errorlevel 1 (echo Could not stop the host. & pause & exit /b 1)
 echo The host has stopped. Player records remain on this PC.
 pause

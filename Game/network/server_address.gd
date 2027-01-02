@@ -10,14 +10,11 @@ static func valid(address: String) -> bool:
 	return address.begins_with("https://") or found.get_string(1) in ["localhost", "127.0.0.1"]
 
 
-static func cert_path(address: String) -> String:
-	return "user://host-" + address.sha256_text() + ".crt"
-
-
-static func tls() -> TLSOptions:
-	var path := cert_path(Settings.server)
-	if FileAccess.file_exists(path):
-		var certificate := X509Certificate.new()
-		if certificate.load(path) == OK:
-			return TLSOptions.client(certificate)
-	return TLSOptions.client()
+static func origin() -> String:
+	if OS.has_feature("web"):
+		return str(JavaScriptBridge.get_interface("window").location.origin)
+	const LINK := "res://network/playtest_url.txt"
+	if FileAccess.file_exists(LINK):
+		var url := FileAccess.get_file_as_string(LINK).strip_edges().trim_suffix("/")
+		return url if url.begins_with("https://") and valid(url) else ""
+	return "http://127.0.0.1:8080"

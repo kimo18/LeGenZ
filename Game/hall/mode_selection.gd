@@ -32,7 +32,7 @@ func _ready() -> void:
 		UI.button(modes, MODES[i], select.bind(i), 0, false, 62, 23)
 	UI.button(modes, "Tournament", Nav.show.bind("cup"), 0, false, 62, 23)
 	UI.space(modes)
-	UI.copy(modes, "Only the host needs Docker.", 18, UI.MINT)
+	UI.copy(modes, "Share a private room code to play with friends.", 18, UI.MINT)
 	setup = UI.panel(self, 480, 133, 900, 704, UI.GOLD, 28)
 	role = Session.chosen_seat % 5
 	team = Session.chosen_seat / 5

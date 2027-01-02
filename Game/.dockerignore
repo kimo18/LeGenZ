@@ -9,3 +9,5 @@ preview
 *.log
 *.zip
 export_credentials.cfg
+
+network/playtest_url.txt
