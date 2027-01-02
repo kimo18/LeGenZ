@@ -47,7 +47,8 @@ services:
     restart: unless-stopped
 
   caddy:
-    image: caddy:2-alpine
+    build:
+      context: ./Game
     environment:
       GAME_HOST: "${GAME_HOST:-localhost}"
     ports:
@@ -57,6 +58,11 @@ services:
       - ./backend/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
       - certificates:/data
     networks: [play,edge]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:8080/ && wget -q -O /dev/null http://127.0.0.1:8080/healthcheck"]
+      interval: 5s
+      timeout: 4s
+      retries: 15
     depends_on:
       nakama:
         condition: service_healthy

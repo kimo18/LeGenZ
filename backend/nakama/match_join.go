@@ -62,7 +62,7 @@ func (*match) MatchSignal(ctx context.Context, l runtime.Logger, db *sql.DB, nk 
 		return state, ""
 	}
 	if c.Action == "member" {
-		if r.Phase == "Lobby" && s.clients[c.ID] != nil {
+		if r.Phase == "Lobby" && r.Mode != "Practice" && r.Mode != "Tournament" && s.clients[c.ID] != nil {
 			return state, "yes"
 		}
 		return state, ""

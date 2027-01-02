@@ -1,0 +1,11 @@
+.godot
+.import
+builds
+*.md
+tests
+preview
+*.pem
+*.key
+*.log
+*.zip
+export_credentials.cfg

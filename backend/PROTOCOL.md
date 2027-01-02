@@ -1,6 +1,6 @@
 # Transport contract
 
-The client uses Godot HTTPRequest and WebSocketPeer to speak Nakama's HTTP and JSON WebSocket protocol. No additional SDK checkout is required.
+The client uses Godot HTTPRequest and WebSocketPeer to speak Nakama's HTTP and JSON WebSocket protocol. No additional SDK checkout is required. Web builds use the page origin for every call. Keep the proxy's upstream `Accept-Encoding` set to `identity` for JSON requests. The browser decodes gzip before the Godot HTTP layer reads the payload.
 
 | Operation | Request | Reply |
 |---|---|---|

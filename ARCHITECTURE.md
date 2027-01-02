@@ -1,7 +1,7 @@
 # Local architecture
 
 ```text
-Windows / Linux / macOS Godot clients
+Godot browser client or Windows / Linux / macOS desktop client
    └── HTTP + WS on loopback or HTTPS + WSS on the LAN
        └── Caddy  /  8080 loopback  /  8443 TLS
            └── Nakama 3.32.1  /  private 7350
@@ -14,11 +14,17 @@ The host runs three long-lived containers. A fourth, short-lived initializer gen
 | Component | Responsibility | Entry point |
 |---|---|---|
 | Godot | Screens, input, local preferences, artwork and interpolation | [Main scene](Game/main.tscn) |
-| Caddy | Client routes, upgrades and local TLS | [Caddyfile](backend/caddy/Caddyfile) |
+| Caddy | Static web game, client routes, WebSocket upgrades and local TLS | [Caddyfile](backend/caddy/Caddyfile) |
 | Initializer | Create random host-only credentials once | [generate.sh](backend/initialize/generate.sh) |
 | Nakama | Device login, friends, admission, sockets and room scheduling | [module.go](backend/nakama/module.go) |
 | Gameplay | Draft, board generation, private submissions, server clocks and combat | [Room](backend/nakama/internal/room/) |
 | PostgreSQL | Account records, questions, roles, mastery, history and receipts | [Schema](backend/nakama/internal/records/schema.sql) |
+
+## Browser delivery
+
+[Game/Dockerfile](Game/Dockerfile) imports the project and exports the single-threaded Web preset in a temporary Linux build stage. [The installer](Game/web_export/install_editor.py) verifies pinned release hashes for the editor and the template. Only the game export and license notices go into the Caddy image. A host needs Linux containers on amd64 or arm64 and internet access for a first build. The running game has no CDN dependency.
+
+Caddy serves the client from the same origin as the API and socket. The browser uses that origin for both, including a custom local port. The browser verifies HTTPS itself. The desktop client can pin a host certificate inside the app. The proxy asks Nakama for uncompressed API responses to avoid double decompression in the web client. A health check requests both the home page and the Nakama health route.
 
 ## Room model
 

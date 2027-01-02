@@ -1,5 +1,6 @@
 class_name UI
 extends RefCounted
+const Fonts = preload("res://ui/game_fonts.gd")
 const INK := Color("0c0d19")
 const PANEL := Color("151729f7")
 const SURFACE := Color("23253b")
@@ -135,13 +136,7 @@ static func label(
 	l.add_theme_font_size_override(
 		"font_size", px + (2 if Settings.options.Large and px < 29 else 0)
 	)
-	if serif:
-		var face := SystemFont.new()
-		face.font_names = PackedStringArray(
-			["Georgia", "Noto Serif", "Times New Roman", "DejaVu Serif"]
-		)
-		face.font_weight = 700
-		l.add_theme_font_override("font", face)
+	l.add_theme_font_override("font", Fonts.HEADING if serif else Fonts.body())
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	if stretch:
 		expand(l)
@@ -166,6 +161,7 @@ static func button(
 	px := 20
 ) -> Button:
 	var b := Button.new()
+	b.add_theme_font_override("font", Fonts.body())
 	b.text = title
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.custom_minimum_size = Vector2(width, height)
@@ -194,6 +190,7 @@ static func button(
 
 static func field(parent: Node, placeholder: String, value := "", limit := 80) -> LineEdit:
 	var edit := LineEdit.new()
+	edit.add_theme_font_override("font", Fonts.body())
 	edit.text = value
 	edit.placeholder_text = placeholder
 	edit.max_length = limit

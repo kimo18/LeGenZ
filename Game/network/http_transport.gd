@@ -8,9 +8,11 @@ func post(route: String, payload: Dictionary, authentication: String) -> Diction
 		return {}
 	var req := HTTPRequest.new()
 	add_child(req)
+	# Browsers already decompress HTTP responses before Godot can read them.
+	req.accept_gzip = not OS.has_feature("web")
 	req.timeout = 8.0
 	req.max_redirects = 0
-	if Settings.server.begins_with("https:"):
+	if Settings.server.begins_with("https:") and not OS.has_feature("web"):
 		req.set_tls_options(Address.tls())
 	var headers := PackedStringArray(
 		[

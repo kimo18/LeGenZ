@@ -12,4 +12,4 @@ Start with [README](README.md), then [the client skill](Game/SKILL.md) or [the s
 
 ## Before handing off
 
-Run the relevant commands in [TESTING](TESTING.md). Report which checks ran, the OS and whether they reached a real Docker stack. Review staged paths, especially case changes and generated files. Never overwrite a teammate's remote commits or reset a player's database as part of a normal update.
+Run the relevant commands in [TESTING](TESTING.md). Report which checks ran, the OS and whether they reached a real Docker stack. For a browser client change, rebuild Caddy from the same revision and test sign-in and the room socket on a disposable host. Review staged paths, especially case changes and generated files. Never overwrite a teammate's remote commits or reset a player's database as part of a normal update.

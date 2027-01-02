@@ -11,7 +11,7 @@ if errorlevel 1 (
  pause
  exit /b 1
 )
-echo Starting the local LeGenZ server. The first build downloads the container images.
+echo Starting LeGenZ. The first build downloads images and exports the Godot web game.
 docker compose up -d --build --wait
 if errorlevel 1 (
  echo The host did not start. Check the build output and service logs.
@@ -20,5 +20,6 @@ if errorlevel 1 (
  exit /b 1
 )
 docker compose ps
-echo Start Play LeGenZ.cmd. Use the local address shown on the login screen.
+echo The game is ready. Open this address in your browser or run Play LeGenZ.cmd.
+for /f "delims=" %%u in ('docker compose port caddy 8080') do echo http://%%u/
 pause

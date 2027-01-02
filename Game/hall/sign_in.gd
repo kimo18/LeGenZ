@@ -18,23 +18,34 @@ func _ready() -> void:
 	var host_row := UI.row(body)
 	UI.label(host_row, "LOCAL HOST", 16, UI.MUTED, true)
 	endpoint = UI.field(body, "Host address", Settings.server, 160)
-	UI.button(
-		host_row,
-		"Import host certificate",
-		preload("res://network/host_certificate.gd").choose.bind(self, endpoint),
-		218,
-		false,
-		48,
-		16
-	)
-	(
-		UI
-		. copy(
-			body,
-			"Hosting on this PC? Start the Compose stack first. Friends can use the host’s HTTPS address.",
-			18
+	if OS.has_feature("web"):
+		endpoint.editable = false
+		(
+			UI
+			. copy(
+				body,
+				"This browser connects to the host above. Use the same browser and address to keep your profile.",
+				18
+			)
 		)
-	)
+	else:
+		UI.button(
+			host_row,
+			"Import host certificate",
+			preload("res://network/host_certificate.gd").choose.bind(self, endpoint),
+			218,
+			false,
+			48,
+			16
+		)
+		(
+			UI
+			. copy(
+				body,
+				"Hosting on this PC? Start the Compose stack first. Friends can use the host’s HTTPS address.",
+				18
+			)
+		)
 	UI.space(body)
 	submit = UI.button(body, "Enter the Hall    →", _connect_host, 0, true, 68, 24)
 	endpoint.text_submitted.connect(func(_s): _connect_host())

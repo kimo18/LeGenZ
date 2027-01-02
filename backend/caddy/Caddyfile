@@ -1,15 +1,25 @@
 {
 	auto_https disable_redirects
 	admin off
+	default_sni {$GAME_HOST:localhost}
 }
 
 (client_api) {
 	@game path /v2/account/authenticate/device /v2/rpc/hall /v2/rpc/room /v2/rpc/cup /ws /healthcheck
 	handle @game {
-		reverse_proxy nakama:7350
+		reverse_proxy nakama:7350 {
+			# The web client receives decoded bodies but still sees gzip headers.
+			header_up Accept-Encoding identity
+		}
 	}
 	handle {
-		respond "LeGenZ — launch the Godot client" 404
+		root * /srv/legenz
+		header {
+			X-Content-Type-Options nosniff
+			Referrer-Policy no-referrer
+			Cache-Control "no-cache"
+		}
+		file_server
 	}
 }
 

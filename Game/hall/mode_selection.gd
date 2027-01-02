@@ -1,6 +1,9 @@
 extends Control
 const Enter = preload("res://network/room_admission.gd")
 var mode: String
+var private_quick := false
+var private_short := false
+var practice_short := true
 var setup: VBoxContainer
 var code: LineEdit
 var quick: CheckButton
@@ -72,9 +75,16 @@ func select(i: int) -> void:
 		UI.button(sides, "Red", choose_side.bind(1), 0, team == 1)
 	if mode in ["Practice", "Private"]:
 		var flags := UI.row(setup)
-		quick = toggle(flags, "Quick draft", mode == "Practice")
+		quick = toggle(flags, "Quick draft", mode == "Practice" or private_quick)
+		quick.toggled.connect(func(on): private_quick = on)
 		quick.disabled = mode == "Practice"
-		short_game = toggle(flags, "Half building HP", mode == "Practice")
+		short_game = toggle(
+			flags, "Half building HP", practice_short if mode == "Practice" else private_short
+		)
+		if mode == "Practice":
+			short_game.toggled.connect(func(on): practice_short = on)
+		else:
+			short_game.toggled.connect(func(on): private_short = on)
 	UI.space(setup)
 	confirm = UI.button(
 		setup,

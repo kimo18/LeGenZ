@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"os"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 )
@@ -23,6 +24,37 @@ func TestCompose(t *testing.T) {
 	if host != "http://caddy:8080" && !strings.HasPrefix(host, "http://127.0.0.1:") {
 		t.Fatal("local scratch stack only")
 	}
+	testWebFiles(t, host)
+	size := 1
+	switch os.Getenv("LEGENZ_TEST_ROOMS") {
+	case "", "1":
+	case "10":
+		size = 10
+	default:
+		t.Fatal("choose 1 or 10 rooms")
+	}
+	var full, done sync.WaitGroup
+	full.Add(size)
+	done.Add(size)
+	for i := range size {
+		go func() {
+			defer done.Done()
+			t.Run(fmt.Sprintf("room_%02d", i+1), func(t *testing.T) {
+				runRoom(t, host, i, &full)
+			})
+		}()
+	}
+	done.Wait()
+}
+
+func runRoom(t *testing.T, host string, roomIndex int, full *sync.WaitGroup) {
+	// Release the other tests even if one room fails during setup.
+	ready := false
+	defer func() {
+		if !ready {
+			full.Done()
+		}
+	}()
 	client := http.Client{Timeout: 10 * time.Second}
 	post := func(path, auth string, body any) map[string]any {
 		data, _ := json.Marshal(body)
@@ -32,11 +64,15 @@ func TestCompose(t *testing.T) {
 		}
 		req.Header.Set("Authorization", auth)
 		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("Accept-Encoding", "gzip, deflate")
 		res, err := client.Do(req)
 		if err != nil {
 			t.Fatal(err)
 		}
 		defer res.Body.Close()
+		if encoding := res.Header.Get("Content-Encoding"); encoding != "" && encoding != "identity" {
+			t.Fatal("unexpected content encoding for web client", encoding)
+		}
 		var out map[string]any
 		if err = json.NewDecoder(res.Body).Decode(&out); err != nil || res.StatusCode != 200 {
 			t.Fatal(path, res.Status, err, out["message"])
@@ -47,7 +83,7 @@ func TestCompose(t *testing.T) {
 	var code, match string
 	run := time.Now().UnixNano()
 	for i := range 10 {
-		token := post("/v2/account/authenticate/device?create=true", "Basic "+base64.StdEncoding.EncodeToString([]byte("legenz-local:")), map[string]string{"id": fmt.Sprintf("stack-%d-%d", run, i)})["token"].(string)
+		token := post("/v2/account/authenticate/device?create=true", "Basic "+base64.StdEncoding.EncodeToString([]byte("legenz-local:")), map[string]string{"id": fmt.Sprintf("stack-%d-%d-%d", run, roomIndex, i)})["token"].(string)
 		auth := "Bearer " + token
 		profile := post("/v2/rpc/hall?unwrap=true", auth, map[string]any{"Action": "save", "Name": fmt.Sprint("Test", i), "Settings": map[string]bool{}})
 		if profile["Catalog"] == nil {
@@ -98,6 +134,9 @@ func TestCompose(t *testing.T) {
 			if err := json.Unmarshal(m.Data.Payload, &s); err != nil {
 				t.Fatal(err)
 			}
+			if s.Code != code {
+				t.Fatal("snapshot from a different room")
+			}
 			if s.Slot != i {
 				t.Fatalf("private snapshot went to %d from %d", i, s.Slot)
 			}
@@ -115,6 +154,11 @@ func TestCompose(t *testing.T) {
 	for i := range 10 {
 		snapshot(i, "Lobby")
 	}
+	// No match may start before every test connection has joined a full room.
+	ready = true
+	full.Done()
+	full.Wait()
+	begin := time.Now()
 	send(0, room.Command{ID: "start", Action: "start"})
 	for _, phase := range []string{"Seats", "Bans", "Picks", "Loadout"} {
 		snapshot(0, phase)
@@ -136,4 +180,5 @@ func TestCompose(t *testing.T) {
 			}
 		}
 	}
+	t.Logf("ten seats locked their first farm answers in %v from draft start", time.Since(begin))
 }

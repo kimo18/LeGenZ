@@ -8,13 +8,18 @@ var info: Label
 func _ready() -> void:
 	UI.back(self, "bridges", 0.69)
 	var h := UI.header(self, Session.state.Mode + "  /  Lobby")
-	UI.button(h, "Invite friends", Nav.show.bind("friends"), 190)
+	if Session.state.Mode not in ["Practice", "Tournament"]:
+		UI.button(h, "Invite friends", Nav.show.bind("friends"), 190)
 	UI.button(h, "Leave", Nav.show.bind("exit"), 124)
 	var row := UI.panel(self, 46, 112, 1348, 104, UI.GOLD, 18)
 	var line := UI.row(row, 20)
-	UI.label(line, "ROOM CODE", 18, UI.MINT)
-	UI.label(line, Session.state.Code, 40, UI.CREAM, false, true)
-	UI.button(line, "Copy", _copy, 104)
+	if Session.state.Mode == "Practice":
+		UI.label(line, "Solo practice", 33, UI.CREAM, false, true)
+		UI.label(line, "One player and nine bots", 18, UI.MINT)
+	else:
+		UI.label(line, "ROOM CODE", 18, UI.MINT)
+		UI.label(line, Session.state.Code, 40, UI.CREAM, false, true)
+		UI.button(line, "Copy", _copy, 104)
 	UI.space(line)
 	info = UI.label(line, "", 19, UI.MUTED)
 	for t in 2:

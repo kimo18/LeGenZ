@@ -1,6 +1,7 @@
 param(
     [string]$Godot = 'godot',
-    [switch]$WithCompose
+    [switch]$WithCompose,
+    [ValidateSet('1', '10')][string]$Rooms = '1'
 )
 $ErrorActionPreference = 'Stop'
 
@@ -50,7 +51,8 @@ try {
         try {
             Invoke-CheckedTool $engine ($stack + @('config','--quiet'))
             Invoke-CheckedTool $engine ($stack + @('up','-d','--build','--wait','caddy'))
-            Invoke-CheckedTool $engine ($stack + @('run','--rm','--build','probe'))
+            Invoke-CheckedTool $engine ($stack + @('run','--rm','--build','-e',"LEGENZ_TEST_ROOMS=$Rooms",'probe'))
+            Invoke-GodotCheck @('res://tests/wire.tscn','--','--profile=wire_check','--url=http://127.0.0.1:18080') 'WIRE PASS'
         } finally {
             # This unique project only contains the disposable test accounts from this run.
             Invoke-CheckedTool $engine ($stack + @('down','--volumes'))

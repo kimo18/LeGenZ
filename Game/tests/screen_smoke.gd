@@ -45,9 +45,24 @@ func _ready() -> void:
 	for key in ["hall", "setup"]:
 		Nav.go(key)
 		await check(key)
-	if not captures.is_empty():
-		app.active.select(1)
-		await check("private")
+	app.active.select(1)
+	app.active.quick.button_pressed = true
+	app.active.short_game.button_pressed = true
+	app.active.choose_role(1)
+	app.active.choose_side(1)
+	if not app.active.quick.button_pressed or not app.active.short_game.button_pressed:
+		failures += 1
+	await check("private")
+	app.active.select(0)
+	if not app.active.quick.disabled or not app.active.quick.button_pressed:
+		failures += 1
+	await check("practice_setup")
+	var solo: Dictionary = data.Lobby.duplicate(true)
+	solo.Mode = "Practice"
+	solo.Seats[7] = null
+	Session.accept(solo)
+	await check("practice_lobby")
+	Nav.go("setup")
 	for key in [
 		"messages",
 		"cup",

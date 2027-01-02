@@ -11,7 +11,7 @@ func open() -> void:
 	nonce = Crypto.new().generate_random_bytes(10).hex_encode()
 	socket = WebSocketPeer.new()
 	var url := Settings.server.replace("https://", "wss://").replace("http://", "ws://")
-	var tls := Address.tls() if url.begins_with("wss:") else null
+	var tls := Address.tls() if url.begins_with("wss:") and not OS.has_feature("web") else null
 	var err := socket.connect_to_url(
 		url + "/ws?format=json&status=false&token=" + Session.token.uri_encode(), tls
 	)

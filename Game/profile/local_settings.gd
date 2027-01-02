@@ -18,6 +18,8 @@ func _ready() -> void:
 	var config := ConfigFile.new()
 	config.load(profile_path)
 	server = config.get_value("profile", "server", server)
+	if OS.has_feature("web"):
+		server = str(JavaScriptBridge.get_interface("window").location.origin)
 	player_name = config.get_value("profile", "name", "")
 	device = config.get_value("profile", "device", "")
 	pending_code = config.get_value("room", "code", "")
