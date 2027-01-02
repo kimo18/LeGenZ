@@ -1,3 +1,4 @@
+from contextlib import closing
 import base64
 import json
 import os
@@ -8,6 +9,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.request import Request, urlopen
 
 import accounts
+from activation_mail import DeliveryError
 
 
 def game_session(result):
@@ -36,6 +38,9 @@ class Handler(BaseHTTPRequestHandler):
             result = accounts.request(self.path.removeprefix("/account/"), data)
             if "identity" in result:
                 game_session(result)
+        except DeliveryError as error:
+            print("Activation mail unavailable:", str(error))
+            result = {"message": "Could not send the email. Check your address and try again later."}
         except ValueError:
             result = {"message": "Invalid account request."}
         except Exception as error:
@@ -53,7 +58,7 @@ class Handler(BaseHTTPRequestHandler):
 def purge():
     while True:
         try:
-            with sqlite3.connect(accounts.DATABASE) as db:
+            with closing(sqlite3.connect(accounts.DATABASE)) as db, db:
                 accounts.cleanup(db, int(time.time()))
         except sqlite3.Error:
             print("Account cleanup will retry")

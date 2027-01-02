@@ -10,7 +10,7 @@ func post(route: String, payload: Dictionary, authentication: String) -> Diction
 	add_child(req)
 	# Browsers already decompress HTTP responses before Godot can read them.
 	req.accept_gzip = not OS.has_feature("web")
-	req.timeout = 15.0
+	req.timeout = 30.0 if route in ["/account/register", "/account/resend"] else 15.0
 	req.max_redirects = 0
 	var headers := PackedStringArray(
 		[

@@ -22,7 +22,7 @@ function Invoke-GodotCheck {
     }
 }
 
-$names = 'GODOT_BIN','GODOT_PROJECT','LEGENZ_FIXTURES','GAME_PORT','INBOX_PORT'
+$names = 'GODOT_BIN','GODOT_PROJECT','LEGENZ_FIXTURES','GAME_PORT'
 $previous = @{}
 foreach ($name in $names) { $previous[$name] = [Environment]::GetEnvironmentVariable($name, 'Process') }
 $run = [guid]::NewGuid().ToString('N').Substring(0,10)
@@ -43,7 +43,6 @@ try {
     Invoke-GodotCheck ($argsForScreens + '--large') 'SCREEN PASS'
     if ($WithCompose) {
         $env:GAME_PORT = '18080'
-        $env:INBOX_PORT = '18025'
         $engine = & (Join-Path $PSScriptRoot 'backend/host/docker_path.ps1')
         $stack = @('compose','-p',"legenzcheck$run",'-f','compose.yaml','-f','backend/compose.test.yaml')
         try {

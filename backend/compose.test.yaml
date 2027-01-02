@@ -1,5 +1,20 @@
 # Compose merges this file with the root compose.yaml. Use a fresh project name.
 services:
+  accounts:
+    # Test-only, offline delivery stub. Never mount host Gmail credentials here.
+    volumes:
+      - type: tmpfs
+        target: /run/legenz-mail
+    networks: !override [play]
+    command:
+      - python
+      - -Bu
+      - -c
+      - |
+        import runpy
+        from unittest.mock import patch
+        with patch("accounts.deliver"), patch("accounts.secrets.randbelow", return_value=123456):
+            runpy.run_module("server", run_name="__main__")
   probe:
     build:
       context: ./backend/nakama

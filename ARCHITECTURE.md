@@ -4,13 +4,13 @@
 Godot browser client or Windows / Linux / macOS desktop client
    └── HTTP + WS on loopback or HTTPS + WSS via Cloudflare Tunnel
        └── Caddy  /  8080 loopback and private Docker network
-           ├── Accounts  /  private 8081 → SQLite + Mailpit (host inbox 127.0.0.1:8025)
+           ├── Accounts  /  private 8081 → SQLite + Gmail SMTP over TLS
            └── Nakama 3.32.1  /  private 7350
                ├── Go plugin  /  one authoritative room per match
                └── PostgreSQL 16  /  private 5432
 ```
 
-The local host runs five long-lived containers. Public mode adds cloudflared. Discovery adds the address publisher. A short-lived initializer generates credentials on the first launch. The Godot app runs on each player's device. It has no database connection. [Compose](compose.yaml) defines the service lifetimes, networks and volumes.
+The local host runs four long-lived containers. Public mode adds cloudflared. Discovery adds the address publisher. A short-lived initializer generates credentials on the first launch. The Godot app runs on each player's device. It has no database connection. [Compose](compose.yaml) defines the service lifetimes, networks and volumes.
 
 | Component | Responsibility | Entry point |
 |---|---|---|
@@ -18,7 +18,6 @@ The local host runs five long-lived containers. Public mode adds cloudflared. Di
 | Caddy | Static web game, client routes, WebSocket upgrades and compressed browser assets | [Caddyfile](backend/caddy/Caddyfile) |
 | Initializer | Create random host-only credentials once | [generate.sh](backend/initialize/generate.sh) |
 | Accounts | Registration, verification, password and saved sessions | [Accounts](backend/accounts/README.md) |
-| Mailpit | Host-only test inbox | [Compose](compose.yaml) |
 | Nakama | Game sessions, friends, admission, sockets and room scheduling | [module.go](backend/nakama/module.go) |
 | Gameplay | Draft, board generation, private submissions, server clocks and combat | [Room](backend/nakama/internal/room/) |
 | PostgreSQL | Account records, questions, roles, mastery, history and receipts | [Schema](backend/nakama/internal/records/schema.sql) |

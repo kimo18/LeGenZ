@@ -15,7 +15,7 @@ LeGenZ is a locally hosted 5v5 game for a group of friends. You can also play a 
    cd LeGenZ-playtest
    ```
 
-2. Start Docker Desktop in Linux container mode, or use Docker Engine with Compose on Linux. On Windows, complete Docker's first-run setup and confirm that `docker info` shows a running server. The first build downloads container images, Go modules, fonts for the exporter and the Godot 4.8 editor and web template. These build tools run inside Docker.
+2. Configure [Gmail activation](backend/accounts/README.md) on the host using **Configure Gmail.cmd**. Start Docker Desktop in Linux container mode, or use Docker Engine with Compose on Linux. On Windows, complete Docker's first-run setup and confirm that `docker info` shows a running server. The first build downloads container images, Go modules, fonts for the exporter and the Godot 4.8 editor and web template. These build tools run inside Docker.
 3. Run **Start Host.cmd** on Windows. From a terminal on any host, the equivalent command at the repository root is
 
    ```sh
@@ -24,7 +24,7 @@ LeGenZ is a locally hosted 5v5 game for a group of friends. You can also play a 
    ```
 
 4. On the host PC, open **[http://127.0.0.1:8080/](http://127.0.0.1:8080/)** in a browser with WebAssembly and WebGL 2. No editor is needed to play. **Play LeGenZ.cmd** on Windows prefers a local desktop export, then the installed editor, then the browser.
-5. Choose **Create account**, enter an email, username and matching passwords. Open the [host’s test inbox](http://127.0.0.1:8025), enter the six-digit code in the game, then **Sign in → Play → Practice → Open practice room**. Select **Start** to fill the other seats. Use **Next step** to advance the quick draft.
+5. Choose **Create account**, enter an email, username and matching passwords. Check your email and enter the six-digit code in the game, then **Sign in → Play → Practice → Open practice room**. Select **Start** to fill the other seats. Use **Next step** to advance the quick draft.
 
 Use the same account on desktop and web. **Remember me** stores a 30-day session on this device. Choose **Sign out** on a shared PC. Old guest profiles are kept separately and do not transfer by name. See [account setup](backend/accounts/README.md).
 
@@ -46,7 +46,7 @@ Choose Guardian for top, Scholar for middle, Duelist or Tactician for bottom, or
 ## Share a temporary public playtest
 
 1. On the host PC, run **Start Public Playtest.cmd**. This starts the game and one outbound Cloudflare connector. The designated host also starts the [GitHub publisher](backend/discovery/README.md) when its token file exists. The console prints the current HTTPS link. Keep the PC, Docker and the tunnel running.
-2. Send that link to your friends. During testing, the host must give each player their own activation code from the local inbox. No messages go to real email addresses. There are no server fields, certificate imports or downloads to configure.
+2. Send that link to your friends. Each player receives their own activation email. There are no server fields, certificate imports or downloads to configure.
 3. Create a match using **Play → Private**. Share the room code separately. Friends choose **Play → Join**, enter the code and choose an available seat.
 4. Use **Stop Public Playtest.cmd** to close internet access while keeping local play available. **Stop Host.cmd** stops everything. Starting the local host alone does not turn off an already running tunnel.
 

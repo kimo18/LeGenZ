@@ -1,3 +1,4 @@
+from contextlib import closing
 import hashlib
 import hmac
 import re
@@ -22,7 +23,7 @@ def initialize():
         key.write_bytes(secrets.token_bytes(32))
     global pepper
     pepper = key.read_bytes()
-    with sqlite3.connect(DATABASE) as db:
+    with closing(sqlite3.connect(DATABASE)) as db, db:
         db.executescript("""
             CREATE TABLE IF NOT EXISTS players(
                 name TEXT PRIMARY KEY COLLATE NOCASE, email TEXT UNIQUE COLLATE NOCASE,
@@ -52,20 +53,26 @@ def cleanup(db, now):
     db.execute("DELETE FROM limits WHERE until_time <= ?", (now,))
 
 
-def limit(db, bucket, maximum, now):
+def limit(db, bucket, maximum, now, window=600):
     hits = db.execute("""INSERT INTO limits VALUES (?,1,?)
         ON CONFLICT(bucket) DO UPDATE SET hits=hits+1 RETURNING hits""",
-        (bucket, now + 600)).fetchone()[0]
+        (bucket, now + window)).fetchone()[0]
     if hits > maximum:
-        raise Reject("Too many attempts. Try again in 10 minutes.")
+        raise Reject("Too many attempts. Try again later.")
+
+
+def mail_budget(db, email, now):
+    limit(db, "send:" + email.lower(), 5, now)
+    limit(db, "mail:burst", 30, now)
+    limit(db, "mail:daily", 350, now, DAY)
 
 
 def issue(db, name, email, now):
     challenge = secrets.token_urlsafe(32)
     code = f"{secrets.randbelow(1000000):06d}"
-    deliver(email, name, code)
     db.execute("""UPDATE players SET challenge=?,code=?,sent=?,attempts=0 WHERE name=?""",
                (challenge, digest(challenge + code), now, name))
+    deliver(email, name, code)
     return {"challenge": challenge}
 
 
@@ -76,16 +83,17 @@ def process(db, action, data, now):
         limit(db, "name:" + name.lower(), 12, now)
         row = db.execute("SELECT * FROM players WHERE name=?", (name,)).fetchone()
     if action == "register":
-        email = data.get("email", "").strip().lower()
+        email = data.get("email", "").strip()
         if not re.fullmatch(r"[a-zA-Z0-9_]{3,18}", name):
             raise Reject("Use 3–18 letters, numbers or underscores.")
-        if len(email) > 254 or not re.fullmatch(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", email, re.ASCII):
+        if (len(email) > 254 or ".." in email or email.startswith(".") or ".@" in email
+                or not re.fullmatch(r"[\w.+-]{1,64}@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+", email, re.ASCII)):
             raise Reject("Enter a valid email address.")
         if not 12 <= len(password) <= 128 or password.isspace():
             raise Reject("Use a password with 12–128 characters.")
         if row or db.execute("SELECT 1 FROM players WHERE email=?", (email,)).fetchone():
             raise Reject("Name or email in use. Sign in to finish a pending registration.")
-        limit(db, "send:" + email, 5, now)
+        mail_budget(db, email, now)
         salt = secrets.token_bytes(16)
         db.execute("""INSERT INTO players(name,email,salt,password,identity,deadline)
                       VALUES(?,?,?,?,?,?)""",
@@ -100,7 +108,7 @@ def process(db, action, data, now):
         if action == "resend":
             if now < row["sent"] + 60:
                 raise Reject("Please wait a minute between codes.")
-            limit(db, "send:" + row["email"], 5, now)
+            mail_budget(db, row["email"], now)
             return issue(db, row["name"], row["email"], now)
         if now >= row["sent"] + 600 or row["attempts"] >= 5:
             raise Reject("Code expired or locked. Request a new code.")
@@ -137,7 +145,7 @@ def process(db, action, data, now):
 
 
 def request(action, data):
-    with sqlite3.connect(DATABASE, timeout=10) as db:
+    with closing(sqlite3.connect(DATABASE, timeout=10)) as db, db:
         db.row_factory = sqlite3.Row
         db.execute("BEGIN IMMEDIATE")
         now = int(time.time())

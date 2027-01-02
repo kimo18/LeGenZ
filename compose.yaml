@@ -46,24 +46,13 @@ services:
       retries: 30
     restart: unless-stopped
 
-  inbox:
-    image: axllent/mailpit:v1.27.8
-    ports:
-      - "127.0.0.1:${INBOX_PORT:-8025}:8025"
-    environment:
-      MP_MAX_MESSAGES: 100
-      MP_MAX_AGE: 1h
-    networks: [mail, inbox_ui]
-    restart: unless-stopped
-
   accounts:
     build: ./backend/accounts
     volumes:
       - accounts:/data
-    networks: [play, mail]
+      - ./.env.mail:/run/legenz-mail:ro
+    networks: [play, mail_egress]
     depends_on:
-      inbox:
-        condition: service_started
       nakama:
         condition: service_healthy
     restart: unless-stopped
@@ -122,13 +111,11 @@ secrets:
     file: ./.env.discovery
 
 networks:
-  mail:
-    internal: true
+  mail_egress: {}
   records:
     internal: true
   play:
     internal: true
-  inbox_ui: {}
   edge: {}
 volumes:
   signer:

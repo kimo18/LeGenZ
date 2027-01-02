@@ -10,7 +10,7 @@ func _ready() -> void:
 	var panel := preload("res://hall/account_panel.gd")
 	var body := panel.create(self, "Check your email", 660)
 	UI.copy(body, "Enter the six-digit code for %s. It expires in 10 minutes." % Session.pending_name, 21, UI.CREAM)
-	UI.label(body, "Playtest • Ask the host for your inbox code.", 18, UI.GOLD)
+	UI.label(body, "Check spam, too. Only the latest code works.", 18, UI.GOLD)
 	code = panel.field(body, "ACTIVATION CODE", "000000", 6)
 	code.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER
 	code.alignment = HORIZONTAL_ALIGNMENT_CENTER
