@@ -1,6 +1,6 @@
 # Working on LeGenZ
 
-Start with [README](README.md), then [the client skill](Game/SKILL.md) or [the server skill](backend/SKILL.md). The only application directories are `Game/` and `backend/`. Keep the case exact on Linux.
+Start with [README](README.md), then [the client skill](Game/SKILL.md) or [the server skill](backend/SKILL.md). The desktop game lives in `Game/`, the game services in `backend/` and the React download site in `frontend/`. See [website instructions](frontend/README.md). Keep the case exact on Linux.
 
 ## Changes
 

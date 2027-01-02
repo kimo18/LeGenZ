@@ -65,7 +65,8 @@ services:
     volumes:
       - ./backend/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
       - certificates:/data
-    networks: [play,edge]
+      - ./Game/builds:/releases:ro
+    networks: [play,edge,downloads]
     healthcheck:
       test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:8080/ && wget -q -O /dev/null http://127.0.0.1:8080/healthcheck"]
       interval: 5s
@@ -75,6 +76,32 @@ services:
       accounts:
         condition: service_started
       nakama:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    profiles: [website]
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "127.0.0.1:${WEBSITE_PORT:-3000}:8080"
+    networks: [website, downloads]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:8080/"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  ngrok:
+    profiles: [website]
+    image: ngrok/ngrok@sha256:4df1fd68f6dfbcea2e43febba850269c308ae5cae6bc4f64486d17e818e39bb9
+    command: ["http", "http://frontend:8080", "--config=/run/secrets/ngrok_config", "--inspect=false"]
+    secrets: [ngrok_config]
+    networks: [website]
+    depends_on:
+      frontend:
         condition: service_healthy
     restart: unless-stopped
 
@@ -107,10 +134,15 @@ services:
     security_opt: ["no-new-privileges:true"]
 
 secrets:
+  ngrok_config:
+    file: ./.env.ngrok
   discovery_token:
     file: ./.env.discovery
 
 networks:
+  website: {}
+  downloads:
+    internal: true
   mail_egress: {}
   records:
     internal: true

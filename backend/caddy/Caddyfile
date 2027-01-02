@@ -26,3 +26,20 @@ http://:8080 {
 		}
 	}
 }
+
+# Private release listener. Only the website forwards these exact paths.
+http://:8090 {
+	@release {
+		method GET HEAD
+		path /downloads/LeGenZ-Windows.zip /downloads/LeGenZ-Linux.tar.gz /downloads/LeGenZ-macOS.zip
+	}
+	handle @release {
+		uri strip_prefix /downloads
+		root * /releases
+		header Content-Disposition "attachment; filename=\"{http.request.uri.path.file}\""
+		header X-Content-Type-Options nosniff
+		header Cache-Control "no-cache"
+		file_server
+	}
+	respond 404
+}

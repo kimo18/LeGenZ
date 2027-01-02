@@ -1,0 +1,10 @@
+**
+!frontend/package*.json
+!frontend/public/**
+!frontend/src/**
+!frontend/Caddyfile
+!Game/art/hall.png
+!Game/art/roles.png
+!Game/art/crest.svg
+!Game/ui/fonts/DejaVu*.ttf
+!Game/ui/fonts/dejavu-license.txt

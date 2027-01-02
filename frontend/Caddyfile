@@ -1,0 +1,19 @@
+{
+	admin off
+}
+:8080 {
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'"
+	}
+	@packages path /downloads/LeGenZ-Windows.zip /downloads/LeGenZ-Linux.tar.gz /downloads/LeGenZ-macOS.zip
+	handle @packages {
+		reverse_proxy caddy:8090
+	}
+	handle {
+		root * /srv/website
+		encode zstd gzip
+		file_server
+	}
+}

@@ -6,6 +6,10 @@ LeGenZ is a locally hosted 5v5 game for a group of friends. You can also play a 
 
 ![The Hall and five roles in the Godot client](Game/preview/hall.png)
 
+## Download website
+
+The [React landing page](frontend/README.md) runs in its own Docker container on [localhost:3000](http://127.0.0.1:3000). Start the game host first. Use **Configure ngrok.cmd** once and **Start Website.cmd** to publish the site. **Stop Website.cmd** stops only the website and its ngrok tunnel. The three desktop archives are served by the game backend from the host’s ignored `Game/builds` directory.
+
 ## Start on one PC
 
 1. Get the source from the `Karim` branch. If you have an older copy, keep your changes and clone this rebuild into a **new folder**.
