@@ -67,7 +67,7 @@ services:
 
   tunnel:
     image: cloudflare/cloudflared@sha256:1984c699f48667554b8249e4f4953bf3d217ec20a9f6974a3770fb79712087e4
-    profiles: [public]
+    profiles: [public, discovery]
     command: ["tunnel", "--no-autoupdate", "--url", "http://caddy:8080"]
     networks: [edge]
     depends_on:
@@ -78,6 +78,25 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
 
+  discovery:
+    profiles: [discovery]
+    build: ./backend/discovery
+    depends_on:
+      tunnel:
+        condition: service_started
+    networks: [edge]
+    secrets: [discovery_token]
+    volumes:
+      - signer:/signing:ro
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+secrets:
+  discovery_token:
+    file: ./.env.discovery
+
 networks:
   records:
     internal: true
@@ -85,6 +104,9 @@ networks:
     internal: true
   edge: {}
 volumes:
+  signer:
+    external: true
+    name: legenz_discovery_signer
   keys:
   database:
   certificates:

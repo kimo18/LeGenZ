@@ -18,6 +18,7 @@ func _ready() -> void:
 	if not "--profile=complete_practice" in OS.get_cmdline_user_args():
 		fail("Use -- --profile=complete_practice on a disposable stack.")
 		return
+	Settings.use_discovery = false
 	Settings.server = "http://127.0.0.1:18080"
 	Settings.player_name = "PracticeCheck"
 	Settings.options.Sound = false

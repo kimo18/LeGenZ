@@ -1,6 +1,7 @@
 extends Node
 
 var server := ""
+var use_discovery := false
 var player_name := ""
 var options := {
 	"Motion": true, "Large": false, "Left": false, "Vibrate": true, "Sound": true, "Captions": true
@@ -18,6 +19,7 @@ func _ready() -> void:
 	var config := ConfigFile.new()
 	config.load(profile_path)
 	server = preload("res://network/server_address.gd").origin()
+	use_discovery = server.is_empty() and not OS.has_feature("web")
 	player_name = config.get_value("profile", "name", "")
 	device = config.get_value("profile", "device", "")
 	pending_code = config.get_value("room", "code", "")

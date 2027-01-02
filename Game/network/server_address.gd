@@ -1,5 +1,8 @@
 extends RefCounted
 
+# Set this to an HTTPS origin to ship a standalone, GitHub-free client.
+const PERMANENT_ORIGIN := ""
+
 
 static func valid(address: String) -> bool:
 	var re := RegEx.new()
@@ -13,8 +16,18 @@ static func valid(address: String) -> bool:
 static func origin() -> String:
 	if OS.has_feature("web"):
 		return str(JavaScriptBridge.get_interface("window").location.origin)
-	const LINK := "res://network/playtest_url.txt"
-	if FileAccess.file_exists(LINK):
-		var url := FileAccess.get_file_as_string(LINK).strip_edges().trim_suffix("/")
-		return url if url.begins_with("https://") and valid(url) else ""
-	return "http://127.0.0.1:8080"
+	if "--local" in OS.get_cmdline_user_args():
+		return "http://127.0.0.1:8080"
+	return PERMANENT_ORIGIN.trim_suffix("/")
+
+
+static func resolve() -> bool:
+	if not Settings.use_discovery:
+		return valid(Settings.server)
+	var discovery := load("res://network/discovery/github_discovery.gd")
+	var address: String = await discovery.fetch(Api)
+	if address.is_empty():
+		Session.problem.emit("Could not verify the game server. Check your connection and retry.")
+		return false
+	Settings.server = address
+	return true

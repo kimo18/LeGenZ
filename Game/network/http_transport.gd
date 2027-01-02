@@ -4,7 +4,7 @@ const Address = preload("res://network/server_address.gd")
 
 func post(route: String, payload: Dictionary, authentication: String) -> Dictionary:
 	if not Address.valid(Settings.server):
-		Session.problem.emit("Open the latest LeGenZ playtest link.")
+		Session.problem.emit("Could not find the game server. Please sign in again.")
 		return {}
 	var req := HTTPRequest.new()
 	add_child(req)
@@ -32,7 +32,7 @@ func post(route: String, payload: Dictionary, authentication: String) -> Diction
 		JSON.parse_string(result[3].get_string_from_utf8()) if result[3].size() > 0 else null
 	)
 	if result[0] != HTTPRequest.RESULT_SUCCESS or result[1] != 200 or not body is Dictionary:
-		var message := "Cannot reach LeGenZ. Check your connection or use the latest playtest link."
+		var message := "Cannot reach LeGenZ. Check your connection and sign in again."
 		if body is Dictionary:
 			message = str(body.get("message", body.get("error", message)))
 		Session.problem.emit(message)

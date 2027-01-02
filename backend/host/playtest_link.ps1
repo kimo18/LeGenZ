@@ -1,4 +1,3 @@
-param([switch]$PrepareNative)
 $ErrorActionPreference = 'Stop'
 $docker = & (Join-Path $PSScriptRoot 'docker_path.ps1')
 Push-Location (Join-Path $PSScriptRoot '../..')
@@ -12,9 +11,6 @@ try {
         $links = [regex]::Matches(($lines -join "`n"),'https://[a-z0-9-]+\.trycloudflare\.com\b')
         if ($links.Count -and ($lines -match 'Registered tunnel connection')) {
             $url = $links[$links.Count - 1].Value
-            if ($PrepareNative) {
-                Set-Content -LiteralPath 'Game/network/playtest_url.txt' -Value $url -Encoding Ascii
-            }
             Write-Output $url
             return
         }

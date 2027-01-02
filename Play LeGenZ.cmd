@@ -1,8 +1,10 @@
 @echo off
 setlocal
 cd /d "%~dp0"
+set "LOCAL_MODE="
+if /i "%~1"=="--local" set "LOCAL_MODE=--local"
 if exist "Game\builds\Windows\LeGenZ.exe" (
- start "" "Game\builds\Windows\LeGenZ.exe"
+ start "" "Game\builds\Windows\LeGenZ.exe" -- %LOCAL_MODE%
  exit /b
 )
 set "EDITOR="
@@ -11,7 +13,7 @@ if not defined EDITOR for /d %%d in ("%USERPROFILE%\Downloads\Godot_v4.8*win64.e
 if not defined EDITOR goto browser
 "%EDITOR%" --headless --path Game --import
 if errorlevel 1 exit /b 1
-start "" "%EDITOR%" --path Game
+start "" "%EDITOR%" --path Game -- %LOCAL_MODE%
 exit /b
 
 :browser

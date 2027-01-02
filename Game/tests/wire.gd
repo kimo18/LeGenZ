@@ -4,6 +4,7 @@ extends Node
 func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--url="):
+			Settings.use_discovery = false
 			Settings.server = arg.trim_prefix("--url=")
 	Settings.player_name = "Test"
 	Session.problem.connect(fail)

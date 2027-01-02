@@ -67,7 +67,7 @@ This check buys an item, skips breaks, locks a duel answer, disconnects and reco
 
 ## Public link check
 
-Follow [the public playtest steps](README.md#share-a-temporary-public-playtest). Open the resulting link on a device off the host network. Verify the only sign-in field is the display name. Check the Hall, join a private room and submit a timed answer. The game should use HTTPS and WSS automatically. The native wire test without a URL override uses the current build-time address and creates a test account. Run it only on an intended test host.
+Follow [the public playtest steps](README.md#share-a-temporary-public-playtest). Open the resulting link on a device off the host network. Verify the only sign-in field is the display name. Check the Hall, join a private room and submit a timed answer. The game should use HTTPS and WSS automatically. The native wire test without a URL override uses [signed GitHub discovery](backend/discovery/README.md#tests) and creates a test account. Run it only on an intended test host.
 
 ## Persistence and recovery
 

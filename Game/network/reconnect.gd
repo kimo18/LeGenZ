@@ -23,5 +23,9 @@ func _ready() -> void:
 
 func _retry() -> void:
 	retry.disabled = true
+	var login := preload("res://network/device_sign_in.gd")
+	if Settings.use_discovery and not await login.authenticate():
+		retry.disabled = false
+		return
 	if not await Admission.enter("resume", "", Settings.pending_code, Settings.pending_seat):
 		retry.disabled = false

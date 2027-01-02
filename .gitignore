@@ -29,5 +29,7 @@ Thumbs.db
 .tools/
 tmp/
 
-# Temporary public origin used only in local native exports
+# Never package a legacy address or local secrets
 /Game/network/playtest_url.txt
+__pycache__/
+*.pyc

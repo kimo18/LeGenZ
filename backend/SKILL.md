@@ -11,3 +11,6 @@ description: Modify a LeGenZ room rule, server check, challenge, database migrat
 4. Place durable data in `internal/records/`. Use parameterized statements and backwards-compatible migrations. A unique receipt and all ten player updates share one SQL transaction. Run the duplicate and rollback tests against an isolated database.
 5. Keep the Nakama server and plugin builder on the same tag. Verify the exact `nakama-common` and protobuf dependencies in the server release. Run Go tests and Compose validation as described in [TESTING](../TESTING.md).
 6. A host only exposes Caddy. Do not publish the database, Nakama API, management port, admin console, module credentials or private CA key.
+
+
+For tunnel updates, follow [discovery](discovery/README.md). Keep the GitHub token, signing key and Docker control socket out of player builds. Check the signed record and the no-change path before rotating the tunnel.
