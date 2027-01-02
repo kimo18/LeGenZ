@@ -13,5 +13,5 @@ static func request(fields: Dictionary) -> bool:
 
 static func save() -> bool:
 	return await request(
-		{"Action": "save", "Name": Settings.player_name, "Settings": Settings.options}
+		{"Action": "save", "Settings": Settings.options}
 	)

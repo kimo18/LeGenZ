@@ -9,6 +9,8 @@ const ROUTES := {
 	"champions": "hall/champion_guide",
 	"relics": "shop/shop_guide",
 	"welcome": "hall/sign_in",
+	"register": "hall/register",
+	"activate": "hall/activate_account",
 	"hall": "hall/main_hall",
 	"setup": "hall/mode_selection",
 	"reconnect": "network/reconnect",

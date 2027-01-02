@@ -2,6 +2,8 @@ extends Node
 signal changed
 signal problem(reason: String)
 signal profile_changed
+var challenge := ""
+var pending_name := ""
 var token := ""
 var profile := {}
 var catalog := {}

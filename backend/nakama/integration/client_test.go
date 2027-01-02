@@ -23,18 +23,18 @@ func TestGodotWire(t *testing.T) {
 		t.Skip("set GODOT_BIN and GODOT_PROJECT")
 	}
 	mux := http.NewServeMux()
-	mux.HandleFunc("/v2/account/authenticate/device", func(w http.ResponseWriter, q *http.Request) {
-		key, _, ok := q.BasicAuth()
-		if !ok || key != "legenz-local" {
-			t.Error("bad device authentication")
+	mux.HandleFunc("/account/login", func(w http.ResponseWriter, q *http.Request) {
+		var input map[string]string
+		if json.NewDecoder(q.Body).Decode(&input) != nil || input["username"] != "WireCheck" || input["password"] == "" {
+			t.Error("bad sign-in")
 		}
-		w.Write([]byte(`{"token":"test"}`))
+		w.Write([]byte(`{"token":"test","username":"WireCheck"}`))
 	})
 	mux.HandleFunc("/v2/rpc/hall", func(w http.ResponseWriter, q *http.Request) {
 		if q.Header.Get("Authorization") != "Bearer test" || q.URL.Query().Get("unwrap") != "true" {
 			t.Error("RPC authentication")
 		}
-		json.NewEncoder(w).Encode(map[string]any{"Profile": map[string]any{"Tag": "LOCAL"}, "Catalog": room.Catalog()})
+		json.NewEncoder(w).Encode(map[string]any{"Profile": map[string]any{"Tag": "0000#01"}, "Catalog": room.Catalog()})
 	})
 	mux.HandleFunc("/v2/rpc/room", func(w http.ResponseWriter, q *http.Request) {
 		w.Write([]byte(`{"Match":"test.local","Code":"TEST","Seat":2}`))

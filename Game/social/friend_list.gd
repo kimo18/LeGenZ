@@ -11,11 +11,11 @@ var tag: LineEdit
 func _ready() -> void:
 	var v := UI.modal(self, "Friends & invitations")
 	var bar := UI.row(v)
-	UI.label(bar, "YOUR TAG   #" + Session.profile.Tag, 22, UI.MINT, true)
+	UI.label(bar, "YOUR TAG   " + Session.profile.Tag, 22, UI.MINT, true)
 	UI.button(bar, "Copy tag", func(): DisplayServer.clipboard_set(Session.profile.Tag), 130)
 	UI.button(bar, "Refresh", refresh, 124)
 	var input := UI.row(v)
-	tag = UI.field(input, "Enter a friend's tag or unique name", "", 18)
+	tag = UI.field(input, "Friend tag (XXXX#XX) or username", "", 18)
 	UI.button(input, "Add friend", add_friend, 168, true)
 	entries = UI.scroll(v)
 	Session.profile_changed.connect(render)
@@ -49,7 +49,7 @@ func render() -> void:
 		)
 	for friend in profile.Friends:
 		var row := UI.row(entries)
-		UI.label(row, friend.Name + "   #" + friend.Tag, 20, UI.CREAM, true)
+		UI.label(row, friend.Name + "   " + friend.Tag, 20, UI.CREAM, true)
 		match int(friend.State):
 			0:
 				if Nav.current == "lobby":

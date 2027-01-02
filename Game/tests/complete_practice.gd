@@ -2,7 +2,7 @@ extends Node
 # Slow end-to-end test. The target is intentionally a separate loopback stack.
 const Admission = preload("res://network/room_admission.gd")
 const ProfileSync = preload("res://profile/profile_sync.gd")
-const Login = preload("res://network/device_sign_in.gd")
+const Login = preload("res://network/password_sign_in.gd")
 var phase := ""
 var answer_id := ""
 var purchased := false
@@ -25,7 +25,7 @@ func _ready() -> void:
 	Settings.options.Motion = false
 	start_ticks = Time.get_ticks_msec()
 	Session.problem.connect(fail)
-	if not await Login.authenticate() or not await ProfileSync.save():
+	if not await Login.authenticate("WireCheck", "WireCheck-Test-123") or not await ProfileSync.save():
 		fail("Login failed")
 		return
 	add_child(preload("res://main.tscn").instantiate())

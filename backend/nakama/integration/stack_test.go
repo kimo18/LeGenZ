@@ -58,13 +58,18 @@ func runRoom(t *testing.T, host string, roomIndex int, full *sync.WaitGroup) {
 	client := http.Client{Timeout: 10 * time.Second}
 	post := func(path, auth string, body any) map[string]any {
 		data, _ := json.Marshal(body)
-		req, err := http.NewRequest("POST", host+path, bytes.NewBuffer(data))
+		base := host
+		// Synthetic players are internal to the disposable test network only.
+		if strings.HasPrefix(path, "/v2/account/") {
+			base = "http://nakama:7350"
+		}
+		req, err := http.NewRequest("POST", base+path, bytes.NewBuffer(data))
 		if err != nil {
 			t.Fatal(err)
 		}
 		req.Header.Set("Authorization", auth)
 		req.Header.Set("Content-Type", "application/json")
-		req.Header.Set("Accept-Encoding", "gzip, deflate")
+		req.Header.Set("Accept-Encoding", "identity")
 		res, err := client.Do(req)
 		if err != nil {
 			t.Fatal(err)
@@ -83,7 +88,7 @@ func runRoom(t *testing.T, host string, roomIndex int, full *sync.WaitGroup) {
 	var code, match string
 	run := time.Now().UnixNano()
 	for i := range 10 {
-		token := post("/v2/account/authenticate/device?create=true", "Basic "+base64.StdEncoding.EncodeToString([]byte("legenz-local:")), map[string]string{"id": fmt.Sprintf("stack-%d-%d-%d", run, roomIndex, i)})["token"].(string)
+		token := post("/v2/account/authenticate/device?create=true", "Basic "+base64.StdEncoding.EncodeToString([]byte("legenz-local:")), map[string]any{"id": fmt.Sprintf("stack-%d-%d-%d", run, roomIndex, i), "vars": map[string]string{"player": fmt.Sprint("Test", i)}})["token"].(string)
 		auth := "Bearer " + token
 		profile := post("/v2/rpc/hall?unwrap=true", auth, map[string]any{"Action": "save", "Name": fmt.Sprint("Test", i), "Settings": map[string]bool{}})
 		if profile["Catalog"] == nil {

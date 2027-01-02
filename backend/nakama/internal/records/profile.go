@@ -37,13 +37,19 @@ type Leader struct {
 	Role        int
 }
 
-func Tag(id string) string { return strings.ToUpper(strings.ReplaceAll(id, "-", "")[:10]) }
 func Save(ctx context.Context, db *sql.DB, id, name string, settings map[string]any) error {
 	raw, err := json.Marshal(settings)
 	if err != nil || len(raw) > 1024 {
 		return fmt.Errorf("invalid settings")
 	}
-	_, err = db.ExecContext(ctx, "INSERT INTO legenz.profiles(id,tag,name,settings) VALUES($1,$2,$3,$4) ON CONFLICT(id) DO UPDATE SET name=excluded.name,settings=excluded.settings,updated=now()", id, Tag(id), name, string(raw))
+	res, err := db.ExecContext(ctx, "UPDATE legenz.profiles SET name=$2,settings=$3,updated=now() WHERE id=$1", id, name, string(raw))
+	if err != nil {
+		return err
+	}
+	if count, err := res.RowsAffected(); err != nil || count != 0 {
+		return err
+	}
+	_, err = db.ExecContext(ctx, "INSERT INTO legenz.profiles(id,name,settings) VALUES($1,$2,$3) ON CONFLICT(id) DO UPDATE SET name=excluded.name,settings=excluded.settings,updated=now()", id, name, string(raw))
 	return err
 }
 
@@ -57,9 +63,9 @@ func Lookup(ctx context.Context, db *sql.DB, tag string) (string, error) {
 }
 
 func Load(ctx context.Context, db *sql.DB, id string) (Profile, error) {
-	p := Profile{Notes: []Note{}, Tag: Tag(id), Mastery: map[string]int{}, History: []History{}, Invites: []Invite{}, Friends: []Friend{}, Leaders: []Leader{}}
+	p := Profile{Notes: []Note{}, Mastery: map[string]int{}, History: []History{}, Invites: []Invite{}, Friends: []Friend{}, Leaders: []Leader{}}
 	var settings []byte
-	if err := db.QueryRowContext(ctx, "SELECT name,settings FROM legenz.profiles WHERE id=$1", id).Scan(&p.Name, &settings); err != nil {
+	if err := db.QueryRowContext(ctx, "SELECT name,tag,settings FROM legenz.profiles WHERE id=$1", id).Scan(&p.Name, &p.Tag, &settings); err != nil {
 		return p, err
 	}
 	if err := json.Unmarshal(settings, &p.Settings); err != nil {

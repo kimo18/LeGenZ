@@ -4,14 +4,19 @@ The client uses Godot HTTPRequest and WebSocketPeer to speak Nakama's HTTP and J
 
 | Operation | Request | Reply |
 |---|---|---|
-| Device login | POST `/v2/account/authenticate/device?create=true`, Basic client key, JSON device ID | Session JWT |
+| Registration | POST `/account/register` with username, email and password | Pending challenge |
+| Activation | POST `/account/verify` with challenge and code, or `/account/resend` with challenge | activated or replacement challenge |
+| Sign in | POST `/account/login` with username, password and remember ("yes" or "no") | Pending challenge or username, token and optional remember credential |
+| Saved session | POST `/account/resume` or `/account/logout` with remember credential | Game session or signed_out |
 | Profile | POST `/v2/rpc/hall?unwrap=true` with bearer JWT | Profile and public catalogue |
 | Admission | POST `/v2/rpc/room?unwrap=true` | Match ID, code and assigned seat |
 | Cup | POST `/v2/rpc/cup?unwrap=true` | Cup bracket or a series admission ticket |
 | Play | Connect `/ws?format=json&token=…`, then `match_join` | Private snapshots |
 | Command | `match_data_send` opcode 1 with base64 JSON | Opcode 2 snapshot, opcode 3 on seat release |
 
-Admission reservations expire after 15 seconds. A private room requires its random code. A resume request uses the same device identity. The plugin binds inputs to the authenticated user and current socket session. The server rejects spectators' actions. Commands carry a request ID, action and optionally a question ID, value, target, picks or text. The last 256 request IDs per player are retained. Question locks also reject repeated submissions with fresh IDs.
+Account requests use JSON string fields. Hall save uses the signed player name and returns Profile.Tag in XXXX#XX format. Login and activation are separate operations.
+
+Admission reservations expire after 15 seconds. A private room requires its random code. A resume request uses the same authenticated account. The plugin binds inputs to the authenticated user and current socket session. The server rejects spectators' actions. Commands carry a request ID, action and optionally a question ID, value, target, picks or text. The last 256 request IDs per player are retained. Question locks also reject repeated submissions with fresh IDs.
 
 ```json
 {"ID":"device-session-42","Action":"answer","Question":"917","Picks":[2]}

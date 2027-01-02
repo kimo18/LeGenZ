@@ -24,7 +24,8 @@ func hall(ctx context.Context, logger runtime.Logger, db *sql.DB, nk runtime.Nak
 	}
 	switch q.Action {
 	case "save":
-		q.Name = strings.TrimSpace(q.Name)
+		vars, _ := ctx.Value(runtime.RUNTIME_CTX_VARS).(map[string]string)
+		q.Name = strings.TrimSpace(vars["player"])
 		if q.Name == "" || len([]rune(q.Name)) > 18 || strings.IndexFunc(q.Name, func(c rune) bool {
 			return !unicode.IsLetter(c) && !unicode.IsDigit(c) && !strings.ContainsRune(" -_", c)
 		}) >= 0 {
@@ -109,8 +110,28 @@ func hall(ctx context.Context, logger runtime.Logger, db *sql.DB, nk runtime.Nak
 	if err != nil {
 		return "", fail("Could not load friends")
 	}
+	ids := make([]string, len(friends))
+	for i, f := range friends {
+		ids[i] = f.User.Id
+	}
+	rows, err := db.QueryContext(ctx, "SELECT id,tag FROM legenz.profiles WHERE id IN (SELECT jsonb_array_elements_text($1::jsonb)::uuid)", encode(ids))
+	if err != nil {
+		return "", fail("Could not load friend tags")
+	}
+	defer rows.Close()
+	tags := map[string]string{}
+	for rows.Next() {
+		var id, tag string
+		if err := rows.Scan(&id, &tag); err != nil {
+			return "", fail("Invalid friend tag")
+		}
+		tags[id] = tag
+	}
+	if rows.Err() != nil {
+		return "", fail("Could not read friend tags")
+	}
 	for _, f := range friends {
-		p.Friends = append(p.Friends, records.Friend{Online: f.User.Online, Tag: records.Tag(f.User.Id), Name: f.User.DisplayName, State: int(f.State.Value)})
+		p.Friends = append(p.Friends, records.Friend{Online: f.User.Online, Tag: tags[f.User.Id], Name: f.User.DisplayName, State: int(f.State.Value)})
 	}
 	return encode(map[string]any{"Profile": p, "Catalog": room.Catalog()}), nil
 }

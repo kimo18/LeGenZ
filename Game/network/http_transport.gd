@@ -15,10 +15,11 @@ func post(route: String, payload: Dictionary, authentication: String) -> Diction
 	var headers := PackedStringArray(
 		[
 			"Content-Type: application/json",
-			"Accept: application/json",
-			"Authorization: " + authentication
+			"Accept: application/json"
 		]
 	)
+	if not authentication.is_empty():
+		headers.append("Authorization: " + authentication)
 	var error := req.request(
 		Settings.server + route, headers, HTTPClient.METHOD_POST, JSON.stringify(payload)
 	)

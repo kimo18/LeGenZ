@@ -12,7 +12,7 @@ With `go` and a console Godot executable on your PATH, run
 
 If Godot is elsewhere, add `-Godot 'C:\path\to\Godot_console.exe'`. The script runs Go tests and vet, imports the Godot resources, opens the scenes, and connects the real Godot client to a temporary loopback test peer. It generates real server snapshots and checks screen layout with both default and larger text. The test peer exercises the protocol against the Go room in memory. It cannot detect plugin loading, proxy or container startup issues.
 
-To include the live stack, use `& '.\Test Project.ps1' -WithCompose`. This also builds a uniquely named Compose project on loopback port 18080. The probe checks the web entry point, content types, license files and response encoding. Ten temporary players sign in, join one private match, advance the draft, submit answers and repeat the same request. Use `-WithCompose -Rooms 10` for ten simultaneous rooms. Each room waits until every seat in all ten rooms is connected before it starts. This is a short concurrency check on the Docker network. The script removes only that disposable stack and its test volumes when it finishes.
+To include the live stack, use `& '.\Test Project.ps1' -WithCompose`. This also builds a uniquely named Compose project on loopback ports 18080 and 18025. It checks registration, activation, expiration, saved sessions and friend tags. The probe checks the web entry point, content types, license files and response encoding. Ten temporary players sign in, join one private match, advance the draft, submit answers and repeat the same request. Use `-WithCompose -Rooms 10` for ten simultaneous rooms. Each room waits until every seat in all ten rooms is connected before it starts. This is a short concurrency check on the Docker network. The script removes only that disposable stack and its test volumes when it finishes.
 
 ## Run individual checks
 
@@ -46,16 +46,16 @@ Check for `SCREEN PASS`, zero layout violations and no script errors. To inspect
 The following commands are for an isolated test project. Choose a unique name if you already have a project named `legenzcheck`. They leave its data volumes in place after shutdown.
 
 ```sh
-export GAME_PORT=18080
+export GAME_PORT=18080 INBOX_PORT=18025
 docker compose -p legenzcheck -f compose.yaml -f backend/compose.test.yaml up -d --build --wait caddy
 docker compose -p legenzcheck -f compose.yaml -f backend/compose.test.yaml run --rm --build probe
 docker compose -p legenzcheck -f compose.yaml -f backend/compose.test.yaml down
 unset GAME_PORT
 ```
 
-Before shutdown, test the web game at [http://127.0.0.1:18080/](http://127.0.0.1:18080/). Enter a sample name, open Practice and reach farming. Reload the tab, use the same profile and check **Rejoin → Reconnect** within 90 seconds. Use the test stack for this so it creates no real player records. To run the larger network test on this stack, add `-e LEGENZ_TEST_ROOMS=10` before `probe` in the run command.
+Before shutdown, test the web game at [http://127.0.0.1:18080/](http://127.0.0.1:18080/). Register using the test inbox on port 18025, sign in, open Practice and reach farming. Reload the tab, use the same profile and check **Rejoin → Reconnect** within 90 seconds. Use the test stack for this so it creates no real player records. To run the larger network test on this stack, add `-e LEGENZ_TEST_ROOMS=10` before `probe` in the run command.
 
-For a desktop smoke test before shutting that stack down, run `godot --headless --path Game res://tests/wire.tscn -- --profile=wire_check --url=http://127.0.0.1:18080`. Look for `WIRE PASS`. The script creates a test account and sends a farm answer. For a manual two-player session, launch a second client with `-- --profile=second_player` and join the first player's room code.
+For a desktop smoke test before shutting that stack down, run `godot --headless --path Game res://tests/wire.tscn -- --profile=wire_check --url=http://127.0.0.1:18080`. Look for `WIRE PASS`. First run `backend/accounts/check_flow.ps1` on a fresh disposable stack to create WireCheck. The wire test signs in and sends a farm answer. For a manual two-player session, launch a second client with `-- --profile=second_player` and join the first player's room code.
 
 To exercise a complete match against nine bots, leave the disposable stack running on port 18080 and run
 
@@ -67,7 +67,7 @@ This check buys an item, skips breaks, locks a duel answer, disconnects and reco
 
 ## Public link check
 
-Follow [the public playtest steps](README.md#share-a-temporary-public-playtest). Open the resulting link on a device off the host network. Verify the only sign-in field is the display name. Check the Hall, join a private room and submit a timed answer. The game should use HTTPS and WSS automatically. The native wire test without a URL override uses [signed GitHub discovery](backend/discovery/README.md#tests) and creates a test account. Run it only on an intended test host.
+Follow [the public playtest steps](README.md#share-a-temporary-public-playtest). Open the resulting link on a device off the host network. Verify username and password sign-in with a host-provided test code during registration. Check the Hall, join a private room and submit a timed answer. The game should use HTTPS and WSS automatically. The automated wire test accepts only a disposable loopback URL.
 
 ## Persistence and recovery
 

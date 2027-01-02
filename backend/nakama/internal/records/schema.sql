@@ -3,6 +3,23 @@ CREATE TABLE IF NOT EXISTS legenz.profiles (
  id uuid PRIMARY KEY, tag text UNIQUE NOT NULL, name text NOT NULL,
  settings jsonb NOT NULL DEFAULT '{}', updated timestamptz NOT NULL DEFAULT now()
 );
+-- Unique six-character base-36 tags, formatted XXXX#XX. Never recycle a tag.
+CREATE SEQUENCE IF NOT EXISTS legenz.friend_number MAXVALUE 2176782335;
+CREATE OR REPLACE FUNCTION legenz.new_tag() RETURNS text AS $tag$
+DECLARE
+  n bigint := nextval('legenz.friend_number');
+  digits text := '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  tag text := '';
+BEGIN
+  FOR i IN 1..6 LOOP
+    tag := substr(digits, (n % 36)::integer + 1, 1) || tag;
+    n := n / 36;
+  END LOOP;
+  RETURN left(tag,4) || '#' || right(tag,2);
+END;
+$tag$ LANGUAGE plpgsql VOLATILE;
+ALTER TABLE legenz.profiles ALTER COLUMN tag SET DEFAULT legenz.new_tag();
+UPDATE legenz.profiles SET tag=legenz.new_tag() WHERE tag !~ '^[A-Z0-9]{4}#[A-Z0-9]{2}$';
 CREATE TABLE IF NOT EXISTS legenz.questions (
  id text NOT NULL, version int NOT NULL, language text NOT NULL, status text NOT NULL,
  content jsonb NOT NULL, PRIMARY KEY(id,version)

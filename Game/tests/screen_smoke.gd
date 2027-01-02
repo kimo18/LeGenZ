@@ -22,11 +22,13 @@ func _ready() -> void:
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
 	Session.catalog = data.Catalog
 	Settings.player_name = "Karim"
+	Settings.remember = ""
+	Session.pending_name = "Karim"
 	Settings.options.Motion = false
 	Settings.options.Large = all_large
 	Settings.options.Left = all_large
 	Session.profile = {
-		"Tag": "ABCD4523",
+		"Tag": "ABCD#23",
 		"Friends": [],
 		"Invites": [],
 		"Notes": [],
@@ -42,7 +44,7 @@ func _ready() -> void:
 	app = load("res://main.tscn").instantiate()
 	add_child(app)
 	await check("welcome")
-	for key in ["hall", "setup"]:
+	for key in ["register", "activate", "hall", "setup"]:
 		Nav.go(key)
 		await check(key)
 	app.active.select(1)
@@ -149,6 +151,8 @@ func check(key: String) -> void:
 			key
 			in [
 				"welcome",
+				"register",
+				"activate",
 				"hall",
 				"setup",
 				"private",

@@ -6,10 +6,12 @@ func _ready() -> void:
 		if arg.begins_with("--url="):
 			Settings.use_discovery = false
 			Settings.server = arg.trim_prefix("--url=")
-	Settings.player_name = "Test"
+	if Settings.use_discovery or not Settings.server.begins_with("http://127.0.0.1:"):
+		fail("Run on a disposable loopback stack.")
+		return
 	Session.problem.connect(fail)
 	Session.changed.connect(_step)
-	if not await preload("res://network/device_sign_in.gd").authenticate():
+	if not await preload("res://network/password_sign_in.gd").authenticate("WireCheck", "WireCheck-Test-123"):
 		fail("auth")
 		return
 	if not await preload("res://profile/profile_sync.gd").save():

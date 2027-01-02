@@ -6,7 +6,7 @@ var player_name := ""
 var options := {
 	"Motion": true, "Large": false, "Left": false, "Vibrate": true, "Sound": true, "Captions": true
 }
-var device := ""
+var remember := ""
 var pending_code := ""
 var pending_seat := 2
 var profile_path := "user://player.cfg"
@@ -21,20 +21,17 @@ func _ready() -> void:
 	server = preload("res://network/server_address.gd").origin()
 	use_discovery = server.is_empty() and not OS.has_feature("web")
 	player_name = config.get_value("profile", "name", "")
-	device = config.get_value("profile", "device", "")
+	remember = config.get_value("profile", "remember", "")
 	pending_code = config.get_value("room", "code", "")
 	pending_seat = int(config.get_value("room", "seat", 2))
 	for k in options:
 		options[k] = config.get_value("settings", k, options[k])
-	if device.is_empty():
-		device = Crypto.new().generate_random_bytes(32).hex_encode()
-		save()
 
 
 func save() -> void:
 	var config := ConfigFile.new()
 	config.set_value("profile", "name", player_name)
-	config.set_value("profile", "device", device)
+	config.set_value("profile", "remember", remember)
 	config.set_value("room", "code", pending_code)
 	config.set_value("room", "seat", pending_seat)
 	for k in options:

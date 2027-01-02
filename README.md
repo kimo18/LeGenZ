@@ -24,9 +24,11 @@ LeGenZ is a locally hosted 5v5 game for a group of friends. You can also play a 
    ```
 
 4. On the host PC, open **[http://127.0.0.1:8080/](http://127.0.0.1:8080/)** in a browser with WebAssembly and WebGL 2. No editor is needed to play. **Play LeGenZ.cmd** on Windows prefers a local desktop export, then the installed editor, then the browser.
-5. Enter a display name and choose **Enter the Hall → Play → Practice → Open practice room**. Select **Start** to fill the other seats. Use **Next step** to advance the quick draft.
+5. Choose **Create account**, enter an email, username and matching passwords. Open the [host’s test inbox](http://127.0.0.1:8025), enter the six-digit code in the game, then **Sign in → Play → Practice → Open practice room**. Select **Start** to fill the other seats. Use **Next step** to advance the quick draft.
 
-For the same player each time, use the same browser profile and URL. Clearing site data removes access to that browser identity. The installed app has its own separate player. To edit the game, import [Game/project.godot](Game/project.godot) in [Godot 4.8 Standard](https://godotengine.org/download/) and press **F5**. Rebuild the host between games to publish edits to browsers.
+Use the same account on desktop and web. **Remember me** stores a 30-day session on this device. Choose **Sign out** on a shared PC. Old guest profiles are kept separately and do not transfer by name. See [account setup](backend/accounts/README.md).
+
+To edit the game, import [Game/project.godot](Game/project.godot) in [Godot 4.8 Standard](https://godotengine.org/download/) and press **F5**. Rebuild the host between games to publish edits to browsers.
 
 To stop the host, finish active matches and run **Stop Host.cmd** or `docker compose --profile discovery down`. Named volumes keep accounts and results. Avoid `down -v` on a real host. It removes stored records, credentials and certificates.
 
@@ -44,7 +46,7 @@ Choose Guardian for top, Scholar for middle, Duelist or Tactician for bottom, or
 ## Share a temporary public playtest
 
 1. On the host PC, run **Start Public Playtest.cmd**. This starts the game and one outbound Cloudflare connector. The designated host also starts the [GitHub publisher](backend/discovery/README.md) when its token file exists. The console prints the current HTTPS link. Keep the PC, Docker and the tunnel running.
-2. Send that link to your friends. Anyone who has it can play. They open it in a browser, enter a display name and select **Enter the Hall**. There are no server fields, certificate imports or downloads to configure.
+2. Send that link to your friends. During testing, the host must give each player their own activation code from the local inbox. No messages go to real email addresses. There are no server fields, certificate imports or downloads to configure.
 3. Create a match using **Play → Private**. Share the room code separately. Friends choose **Play → Join**, enter the code and choose an available seat.
 4. Use **Stop Public Playtest.cmd** to close internet access while keeping local play available. **Stop Host.cmd** stops everything. Starting the local host alone does not turn off an already running tunnel.
 
@@ -57,11 +59,11 @@ docker compose --profile public logs --tail 60 tunnel
 docker compose --profile public stop tunnel
 ```
 
-[Cloudflare Quick Tunnels](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/) are temporary. A restart can change the URL. Browser storage is specific to the URL, so a new browser link can mean a new browser profile. Cloudflare processes public connections. Keep sensitive information out of this playtest. Use a named tunnel and stable domain for a permanent deployment.
+[Cloudflare Quick Tunnels](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/) are temporary. A restart can change the URL. Browser storage is specific to the URL, so you may need to sign in again after a link change. Cloudflare processes public connections. Keep sensitive information out of this playtest. Use a named tunnel and stable domain for a permanent deployment.
 
 ### Desktop clients and automatic discovery
 
-Download the updated desktop build once, then enter a display name. The game reads the latest signed address from the [server-discovery branch](https://github.com/kimo18/LeGenZ/tree/server-discovery) when signing in or reconnecting. If the tunnel has just restarted, wait briefly and retry. Desktop profiles use a stable server identity across address changes. Older builds with an embedded address need this one-time upgrade.
+Download the updated desktop build and sign in with your verified account. The game reads the latest signed address from the [server-discovery branch](https://github.com/kimo18/LeGenZ/tree/server-discovery) when signing in or reconnecting. If the tunnel has just restarted, wait briefly and retry. Desktop profiles use a stable server identity across address changes. Older builds with an embedded address need this one-time upgrade.
 
 The publishing PC runs `docker compose --profile discovery up -d --build --wait` with the [private host setup](backend/discovery/README.md). Automatic updates require the host's GitHub token, signing volume and a running Docker engine. Local development and browser clients do not need a token. Web players open the latest HTTPS link. For local desktop development, run `"Play LeGenZ.cmd" --local` on Windows or pass `-- --local` to Godot.
 

@@ -22,7 +22,7 @@ function Invoke-GodotCheck {
     }
 }
 
-$names = 'GODOT_BIN','GODOT_PROJECT','LEGENZ_FIXTURES','GAME_PORT'
+$names = 'GODOT_BIN','GODOT_PROJECT','LEGENZ_FIXTURES','GAME_PORT','INBOX_PORT'
 $previous = @{}
 foreach ($name in $names) { $previous[$name] = [Environment]::GetEnvironmentVariable($name, 'Process') }
 $run = [guid]::NewGuid().ToString('N').Substring(0,10)
@@ -43,12 +43,16 @@ try {
     Invoke-GodotCheck ($argsForScreens + '--large') 'SCREEN PASS'
     if ($WithCompose) {
         $env:GAME_PORT = '18080'
+        $env:INBOX_PORT = '18025'
         $engine = & (Join-Path $PSScriptRoot 'backend/host/docker_path.ps1')
         $stack = @('compose','-p',"legenzcheck$run",'-f','compose.yaml','-f','backend/compose.test.yaml')
         try {
             Invoke-CheckedTool $engine ($stack + @('config','--quiet'))
             Invoke-CheckedTool $engine ($stack + @('up','-d','--build','--wait','caddy'))
             Invoke-CheckedTool $engine ($stack + @('run','--rm','--build','-e',"LEGENZ_TEST_ROOMS=$Rooms",'probe'))
+            Get-Content -Raw backend/accounts/test_accounts.py | & $engine @stack exec -T accounts python -B -c "import unittest,sys; exec(sys.stdin.read()); unittest.main()"
+            if ($LASTEXITCODE) { throw 'Account tests failed' }
+            & (Join-Path $PSScriptRoot 'backend/accounts/check_flow.ps1')
             Invoke-GodotCheck @('res://tests/wire.tscn','--','--profile=wire_check','--url=http://127.0.0.1:18080') 'WIRE PASS'
         } finally {
             # This unique project only contains the disposable test accounts from this run.
